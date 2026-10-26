@@ -4,7 +4,7 @@ This file provides guidance to AI coding agents (Claude Code, claude.ai/code, an
 
 ## Status
 
-Greenfield. Git and OpenSpec are initialized (`openspec/config.yaml` holds project context); no source or build files exist yet. This file is derived from a handoff plan (`~/Downloads/handoff-plan.md`), not from code. Update this file once the scaffold lands, especially the Commands section.
+Scaffold and `macro-engine` core exist (`app/`). Git and OpenSpec are initialized (`openspec/config.yaml` holds project context). Application id is `io.github.dodotechhub.androidscheduler` (no hyphen: invalid in Android ids).
 
 ## Project
 
@@ -28,14 +28,13 @@ Open-source Android automation app, MacroDroid-like (triggers -> actions -> cons
 
 ## Commands
 
-None yet. Expected once scaffolded (verify against the real Gradle wrapper):
-
 ```bash
-./gradlew assembleDebug
-./gradlew test
-./gradlew installDebug
+./gradlew test assembleDebug   # unit tests + debug APK
+./gradlew installDebug         # needs a connected device
 adb devices
 ```
+
+Needs the Android SDK (`local.properties` `sdk.dir` or `ANDROID_HOME`).
 
 CI target: GitHub Actions builds a signed release APK and attaches it to a GitHub Release on tag.
 

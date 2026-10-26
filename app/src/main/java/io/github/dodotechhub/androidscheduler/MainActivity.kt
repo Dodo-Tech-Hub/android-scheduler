@@ -1,0 +1,88 @@
+package io.github.dodotechhub.androidscheduler
+
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import android.os.PowerManager
+import android.provider.Settings
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import io.github.dodotechhub.androidscheduler.engine.Macro
+import java.text.DateFormat
+import java.util.Date
+import java.util.UUID
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent { MaterialTheme { Screen() } }
+    }
+}
+
+@Composable
+private fun Screen() {
+    val app = LocalContext.current.app
+    val macros by app.repo.macros.collectAsState()
+    val pm = LocalContext.current.getSystemService(Context.POWER_SERVICE) as PowerManager
+    // Read at composition time; refreshes when the activity is recreated or macros change.
+    val optimized = !pm.isIgnoringBatteryOptimizations(LocalContext.current.packageName)
+    val ctx = LocalContext.current
+    // The run log is not observable; poll so new entries show while the screen is open.
+    var tick by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        while (true) { kotlinx.coroutines.delay(1000); tick++ }
+    }
+    val log = remember(tick, macros) { app.log.entries.asReversed() }
+
+    LazyColumn(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        item { Text("Macros", style = MaterialTheme.typography.titleLarge) }
+        if (optimized && macros.any(Macro::enabled)) item {
+            Column {
+                Text("Battery optimization is on; macros may stop in the background.")
+                Button({ ctx.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }) {
+                    Text("Open battery settings")
+                }
+            }
+        }
+        items(app.repo.errors) { Text(it, color = MaterialTheme.colorScheme.error) }
+        items(macros, key = { it.id }) { m ->
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(m.name, Modifier.weight(1f))
+                Switch(m.enabled, { app.setEnabled(m.id, it) }, enabled = m.error == null)
+            }
+        }
+        if (app.registry.hasTrigger("debug.timer")) item {
+            Button({
+                app.repo.create(Macro(
+                    UUID.randomUUID().toString(), "Debug timer ${macros.size + 1}", false,
+                    listOf(app.registry.createTrigger("debug.timer", kotlinx.serialization.json.JsonObject(emptyMap()))),
+                    actions = listOf(app.registry.createAction("debug.noop", kotlinx.serialization.json.JsonObject(emptyMap()))),
+                ))
+            }) { Text("Add debug macro (fires every 15 s)") }
+        }
+        item { Text("Run log", style = MaterialTheme.typography.titleMedium) }
+        items(log) {
+            Text("${DateFormat.getTimeInstance().format(Date(it.time))}  ${it.macro}  ${it.outcome}  ${it.detail}")
+        }
+    }
+}
