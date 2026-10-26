@@ -1,0 +1,37 @@
+schema: spec-driven
+
+# Project context (optional)
+# Add only constraints that should guide OpenSpec artifacts and workflows.
+# Include constraints an agent cannot infer by reading the code.
+# Keep general project documentation and discoverable codebase facts out.
+context: |
+  Open-source MacroDroid-like Android automation app (triggers -> actions -> constraints).
+  Kotlin + Jetpack Compose, single app module. Sideloaded via GitHub Releases, not Google Play.
+  targetSdk is deliberately 28 to keep legacy APIs (e.g. WifiManager.setWifiEnabled); do not raise it.
+  Primary test device: Pixel 8 Pro (SDK 36).
+  Every trigger/action/constraint spec must state: required permission, needs Accessibility,
+  needs ADB/Shizuku, needs old targetSdk.
+  Android 13+ restricted settings, battery optimization, and a foreground service shape reliability;
+  specs must cover onboarding for these where relevant.
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always state what is out of scope
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing
