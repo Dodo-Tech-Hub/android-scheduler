@@ -41,7 +41,8 @@ class App : Application() {
     }
 
     fun setEnabled(id: String, enabled: Boolean) {
-        repo.setEnabled(id, enabled)
+        // Saving is refused when stored data is from a newer version; the error is already in repo.errors.
+        if (runCatching { repo.setEnabled(id, enabled) }.isFailure) return
         EngineService.startIfNeeded(this)
     }
 }

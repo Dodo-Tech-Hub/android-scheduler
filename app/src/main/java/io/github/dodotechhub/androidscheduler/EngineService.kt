@@ -19,6 +19,7 @@ import kotlinx.coroutines.launch
 /** Runs while at least one macro is enabled; keeps triggers armed and shows an enabled-count notification. */
 class EngineService : Service() {
     private val scope = CoroutineScope(Dispatchers.Main.immediate + Job())
+    private var collector: Job? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -28,7 +29,8 @@ class EngineService : Service() {
         nm.createNotificationChannel(NotificationChannel(CHANNEL, "Engine", NotificationManager.IMPORTANCE_LOW))
         // Must call startForeground promptly after startForegroundService.
         startForeground(NOTIFICATION_ID, notification(app.repo.macros.value.count { it.enabled }))
-        scope.launch {
+        collector?.cancel() // onStartCommand runs on every start call; keep one collector
+        collector = scope.launch {
             app.repo.macros.collect { macros ->
                 val enabled = macros.count(Macro::enabled)
                 if (enabled == 0) {

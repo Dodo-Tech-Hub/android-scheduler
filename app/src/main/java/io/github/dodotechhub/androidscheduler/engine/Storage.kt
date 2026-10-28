@@ -35,7 +35,9 @@ class MacroStorage(private val file: File, private val registry: TypeRegistry) {
         val root = try {
             json.parseToJsonElement(file.readText()).jsonObject
         } catch (e: Exception) {
-            return LoadResult(emptyList(), emptyList(), listOf("Macro file unreadable: ${e.message}"), newerVersion = false)
+            // The next save would replace the file, so keep the damaged bytes.
+            file.copyTo(File(file.parentFile, file.name + ".bad"), overwrite = true)
+            return LoadResult(emptyList(), emptyList(), listOf("Macro file unreadable (copy kept as ${file.name}.bad): ${e.message}"))
         }
         if ((root["version"]?.jsonPrimitive?.int ?: 0) > FORMAT_VERSION) {
             return LoadResult(emptyList(), emptyList(), listOf("Macro data is from a newer app version"), newerVersion = true)
