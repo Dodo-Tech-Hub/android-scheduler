@@ -14,15 +14,9 @@ context: |
   Android 13+ restricted settings, battery optimization, and a foreground service shape reliability;
   specs must cover onboarding for these where relevant.
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always state what is out of scope
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
+rules:
+  design:
+    - Include a Security section: new entry points (exported components, intent filters), permissions or special access, and data stored or logged.
 
 # Per-operation guidance (optional)
 # Add advisory guidance for how apply and archive work should be conducted.

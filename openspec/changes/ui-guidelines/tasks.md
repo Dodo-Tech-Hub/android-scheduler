@@ -23,3 +23,7 @@ Requires `macro-engine` group 1 (project scaffold) and task 4.4 (list screen). A
 ## 4. Integration check
 
 - [ ] 4.1 Run `./gradlew test assembleDebug` and confirm all tests pass; walk each scenario in `app-ui` once (device or covering test) and record scenarios that can only be checked once later screens exist (combo box for trigger type, macro overview)
+
+## Apply status
+
+Not started. The cloud apply session could not build (no local Gradle access) and stopped after `security-baseline`.

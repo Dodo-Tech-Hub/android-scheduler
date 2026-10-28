@@ -24,3 +24,18 @@ Requires `macro-engine` group 1 (project scaffold). Apply before `trigger-day-ti
 ## 4. Integration check
 
 - [ ] 4.1 Run `./gradlew test assembleDebug`, then `adb shell dumpsys package io.github.dodotechhub.androidscheduler` on the Pixel; confirm all tests pass, every exported component (including merged library ones) is listed in `docs/RELEASING.md`, and each `app-security` scenario is covered by a test or device check
+
+## Apply status (unverified, written without a build)
+
+Code written, not built or tested (Maven Central returned HTTP 429 in the cloud session). Boxes stay unticked until `./gradlew test` passes locally:
+- 1.1 `SecurityRulesTest`, manifest `exported` attributes, `BootReceiver` set to `exported="false"`
+- 2.1 `PendingIntents.kt` helper and scan test; `EngineService` uses it
+- 2.2 `Runner` logs exception class only; `RunLogContentTest`; `RunnerTest` line 52 updated
+- 2.3 `allowBackup="false"` (still needs the `adb backup` check)
+- 3.1 signing config from env vars in `app/build.gradle.kts`, keystore patterns in `.gitignore` (still needs the `assembleRelease` checks)
+- 3.2 `docs/RELEASING.md` (checksum command still to verify)
+- 3.3 `rules.design` in `openspec/config.yaml` (still to verify with the CLI)
+
+Not done:
+- 1.2, 1.3, 4.1: need the Pixel (boot receiver non-exported check, `am broadcast` refusal, `dumpsys package`)
+- 2.4: permission check on macro enable needs a request flow in the UI; nothing requests permissions at launch today and no macro type declares one yet

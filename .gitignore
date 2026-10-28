@@ -7,3 +7,5 @@ local.properties
 captures/
 *.apk
 *.log
+*.jks
+*.keystore

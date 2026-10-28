@@ -27,3 +27,7 @@ Requires `macro-engine` to be applied first.
 ## 4. Integration check
 
 - [ ] 4.1 Run `./gradlew test assembleDebug` and confirm all tests pass; walk each scenario in `day-time-trigger` once (device or covering unit test) and record any gap
+
+## Apply status
+
+Not started. The cloud apply session could not build (no local Gradle access) and stopped after `security-baseline`.

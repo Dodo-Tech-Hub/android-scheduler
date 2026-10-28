@@ -49,7 +49,7 @@ class RunnerTest {
         runner.run(macro(actions = listOf(a1, FakeAction("a2", error = RuntimeException("boom")), a3)), Event("t"))
         assertEquals(1, a3.seen.size)
         val failed = log.entries.single { it.outcome == Outcome.ACTION_FAILED }
-        assertTrue(failed.detail.contains("a2") && failed.detail.contains("boom"))
+        assertTrue(failed.detail == "a2: RuntimeException")
     }
 
     @Test fun `missing permission skips action, names permission, continues`() = runTest {

@@ -18,6 +18,19 @@ android {
         versionName = "0.1.0"
     }
 
+    // Release signing comes from environment variables only; a release build without them fails.
+    signingConfigs.create("release") {
+        val keyEnv = listOf("ANDROID_KEYSTORE_PATH", "ANDROID_KEYSTORE_PASSWORD", "ANDROID_KEY_ALIAS", "ANDROID_KEY_PASSWORD")
+            .associateWith { System.getenv(it) }
+        if (keyEnv.values.all { !it.isNullOrEmpty() }) {
+            storeFile = file(keyEnv.getValue("ANDROID_KEYSTORE_PATH")!!)
+            storePassword = keyEnv["ANDROID_KEYSTORE_PASSWORD"]
+            keyAlias = keyEnv["ANDROID_KEY_ALIAS"]
+            keyPassword = keyEnv["ANDROID_KEY_PASSWORD"]
+        }
+    }
+    buildTypes.getByName("release").signingConfig = signingConfigs.getByName("release")
+
     buildFeatures { compose = true }
 
     lint { abortOnError = false }
@@ -40,4 +53,15 @@ dependencies {
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
+}
+
+// Fail assembleRelease/bundleRelease when signing variables are missing instead of shipping an unsigned APK.
+tasks.configureEach {
+    if (name == "assembleRelease" || name == "bundleRelease" || name == "packageRelease") {
+        doFirst {
+            val missing = listOf("ANDROID_KEYSTORE_PATH", "ANDROID_KEYSTORE_PASSWORD", "ANDROID_KEY_ALIAS", "ANDROID_KEY_PASSWORD")
+                .filter { System.getenv(it).isNullOrEmpty() }
+            check(missing.isEmpty()) { "Release signing variables missing: $missing" }
+        }
+    }
 }
