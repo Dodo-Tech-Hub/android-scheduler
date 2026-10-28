@@ -73,11 +73,11 @@ private fun Screen() {
         }
         if (app.registry.hasTrigger("debug.timer")) item {
             Button({
-                app.repo.create(Macro(
+                runCatching { app.repo.create(Macro(
                     UUID.randomUUID().toString(), "Debug timer ${macros.size + 1}", false,
                     listOf(app.registry.createTrigger("debug.timer", kotlinx.serialization.json.JsonObject(emptyMap()))),
                     actions = listOf(app.registry.createAction("debug.noop", kotlinx.serialization.json.JsonObject(emptyMap()))),
-                ))
+                )) }
             }) { Text("Add debug macro (fires every 15 s)") }
         }
         item { Text("Run log", style = MaterialTheme.typography.titleMedium) }

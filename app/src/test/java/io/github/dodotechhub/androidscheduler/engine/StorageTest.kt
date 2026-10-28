@@ -55,6 +55,14 @@ class StorageTest {
         assertTrue(file().readText().contains("99"))
     }
 
+    @Test fun `damaged file is backed up before it can be overwritten`() {
+        file().writeText("{not json")
+        val s = MacroStorage(file(), reg)
+        assertTrue(s.load().errors.single().contains("macros.json.bad"))
+        s.save(listOf(macro("a")))
+        assertEquals("{not json", java.io.File(tmp.root, "macros.json.bad").readText())
+    }
+
     @Test fun `repository changes are on disk when call returns`() {
         val repo = MacroRepository(MacroStorage(file(), reg))
         repo.create(macro("a")); repo.create(macro("b"))
