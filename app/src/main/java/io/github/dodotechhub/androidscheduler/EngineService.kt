@@ -3,7 +3,6 @@ package io.github.dodotechhub.androidscheduler
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
-import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
@@ -52,7 +51,7 @@ class EngineService : Service() {
     }
 
     private fun notification(enabled: Int): Notification {
-        val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT)
+        val open = pendingActivity(this, MainActivity::class.java)
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_popup_reminder)
             .setContentTitle("Android Scheduler")

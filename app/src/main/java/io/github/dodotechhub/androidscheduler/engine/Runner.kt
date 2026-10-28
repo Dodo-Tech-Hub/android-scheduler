@@ -37,7 +37,7 @@ class Runner(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                log.add(LogEntry(clock(), macro.name, Outcome.SKIPPED_BY_CONSTRAINT, "${c.typeId} failed: ${e.message}"))
+                log.add(LogEntry(clock(), macro.name, Outcome.SKIPPED_BY_CONSTRAINT, "${c.typeId} failed: ${e::class.simpleName}"))
                 return
             }
             if (!pass) {
@@ -56,7 +56,7 @@ class Runner(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                log.add(LogEntry(clock(), macro.name, Outcome.ACTION_FAILED, "${a.typeId}: ${e.message ?: e::class.simpleName}"))
+                log.add(LogEntry(clock(), macro.name, Outcome.ACTION_FAILED, "${a.typeId}: ${e::class.simpleName}"))
             }
         }
         log.add(LogEntry(clock(), macro.name, Outcome.RAN))
