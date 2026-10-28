@@ -39,7 +39,7 @@ See `proposal.md` for motivation and the specs for required behavior.
 
 ## Risks / Trade-offs
 
-- **Foreground service start from boot on Android 16 with targetSdk 28** may be blocked or delayed → verify on the Pixel in this change's verify step; if blocked, fall back to starting the service from the app launch and document the limitation.
+- **Foreground service start from boot on Android 16 with targetSdk 28** may be blocked or delayed → verify on the Pixel in this change's verify step; if blocked, fall back to starting the service from the app launch and document the limitation. **Status: boot start on Android 16 not yet tested; task 4.2 stays open.**
 - **Notification permission on Android 13+** may hide the persistent notification when targetSdk is low → verify on device; a hidden foreground notification still keeps the service alive but the user cannot see it. Surface a notice in the app if notifications are off.
 - **Battery optimization / vendor kills** can stop the service → guidance notice (spec) is a mitigation, not a guarantee.
 - **targetSdk 28 on SDK 36** may produce install warnings (Play Protect) → accepted for sideload; confirm the debug APK installs via `adb install`.
