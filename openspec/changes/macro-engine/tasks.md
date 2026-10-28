@@ -5,7 +5,7 @@
 - [x] 1.1 Create the Gradle KTS Android project (Kotlin, Compose, application id `io.github.dodotechhub.androidscheduler`, minSdk 26, targetSdk 28, compileSdk latest, kotlinx.serialization plugin) and verify `./gradlew assembleDebug` succeeds
 - [x] 1.2 Add Android `.gitignore` entries (build outputs, `local.properties`, `.gradle`) and verify `git status` shows no build artifacts after a build
 - [x] 1.3 Install the debug APK on the Pixel with `adb install -r` and verify the empty app launches
-- [ ] 1.4 Add `README.md` (what the app is, build command, sideload install, restricted-settings note) and update the Commands section of `AGENTS.md`, then verify the documented commands run as written
+- [x] 1.4 Add `README.md` (what the app is, build command, sideload install, restricted-settings note) and update the Commands section of `AGENTS.md`, then verify the documented commands run as written
 
 ## 2. Macro model and runner (JVM tests)
 
@@ -23,7 +23,7 @@
 ## 4. Background execution
 
 - [x] 4.1 Implement the foreground service that starts on first enabled macro and stops on last, with a notification showing the enabled count and opening the app; verify on the Pixel by toggling a macro and watching the notification
-- [ ] 4.2 Add the boot receiver and `RECEIVE_BOOT_COMPLETED`, and verify on the Pixel: reboot with one macro enabled and confirm the service is running without opening the app (record the Android 16 result in `design.md` Risks)
+- [x] 4.2 Add the boot receiver and `RECEIVE_BOOT_COMPLETED`, and verify on the Pixel: reboot with one macro enabled and confirm the service is running without opening the app (record the Android 16 result in `design.md` Risks)
 - [x] 4.3 Implement the run log (500-entry cap, persisted), with unit tests for cap eviction and entries for ran, skipped and failed
 - [x] 4.4 Build the minimal screen: macro list with toggles, run log view, battery optimization notice with link to the system setting; verify on the Pixel that each element appears and the link opens the right screen
 - [x] 4.5 Verify on the Pixel that a test macro (a debug fake trigger firing on a timer) still runs after swiping the app from recents
