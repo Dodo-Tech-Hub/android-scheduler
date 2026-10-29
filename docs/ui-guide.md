@@ -20,6 +20,16 @@ Rules every screen follows. They come from the `app-ui` spec (`openspec/changes/
 | Minimum touch target | Material 3 controls, `AppIconButton` | 48 x 48 dp. Compose grows the touch area of every clickable to 48 dp; custom tappables must not shrink it. |
 | Content descriptions | `AppIconButton(contentDescription = ...)`, `CategoryIcon` | The description is a required parameter. `CategoryIcon` is decorative (hidden from screen readers) because the row text carries the meaning. Name the action and the object: "Delete macro Night mode". |
 
+## Adding an editor for a new type
+
+A new trigger, action or constraint type needs its settings form, or it cannot be added or changed from the app.
+
+1. Write an `ItemEditor` next to the type (see `dayTimeEditor()` in `trigger/` and `wifiEditor()` in `action/`): label, default config, one-line summary, `validate` (a friendly message or null) and a `form` that reads the config and calls `onChange` with the new one. Use the shared choice components inside `Section`s.
+2. Register it in `App.kt` beside the type: `editors.register(Kind.Trigger, ...)`.
+3. Add the type's line to `categoryOf`.
+
+Types without an editor are still listed (by type id) and can be removed, but not changed.
+
 ## Palette
 
 - One blue seed (`#2F5FA6`). Fixed light and dark schemes in `Theme.kt`, no wallpaper-based dynamic color, so category colors look the same on every device.

@@ -1,5 +1,6 @@
 package io.github.dodotechhub.androidscheduler.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,6 +30,7 @@ fun MacroRow(
     categories: List<Category>,
     onEnabled: (Boolean) -> Unit,
     onDelete: () -> Unit,
+    onOpen: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Card(modifier.fillMaxWidth()) {
@@ -37,11 +39,18 @@ fun MacroRow(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            categories.firstOrNull()?.let { CategoryIcon(it, Modifier.size(40.dp)) }
-            Column(Modifier.weight(1f)) {
-                Text(name, style = MaterialTheme.typography.titleMedium)
-                if (categories.isNotEmpty()) {
-                    Text(categories.joinToString(" · ") { it.label }, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            // Only the icon and text open the macro, so the switch and delete button stay separate controls.
+            Row(
+                Modifier.weight(1f).heightIn(min = 56.dp).clickable(onClickLabel = "Open macro $name", onClick = onOpen),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                categories.firstOrNull()?.let { CategoryIcon(it, Modifier.size(40.dp)) }
+                Column(Modifier.weight(1f)) {
+                    Text(name, style = MaterialTheme.typography.titleMedium)
+                    if (categories.isNotEmpty()) {
+                        Text(categories.joinToString(" · ") { it.label }, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
             }
             Switch(enabled, onEnabled, Modifier.semantics { contentDescription = "Turn on macro $name" }, enabled = canEnable)

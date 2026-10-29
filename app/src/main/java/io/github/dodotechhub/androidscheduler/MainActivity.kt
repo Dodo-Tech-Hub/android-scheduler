@@ -8,6 +8,8 @@ import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.viewModels
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.items
@@ -25,6 +27,10 @@ import io.github.dodotechhub.androidscheduler.action.WifiAction
 import io.github.dodotechhub.androidscheduler.action.WifiMode
 import io.github.dodotechhub.androidscheduler.engine.Event
 import io.github.dodotechhub.androidscheduler.ui.AppTheme
+import io.github.dodotechhub.androidscheduler.ui.Dest
+import io.github.dodotechhub.androidscheduler.ui.EditorViewModel
+import io.github.dodotechhub.androidscheduler.ui.ItemScreen
+import io.github.dodotechhub.androidscheduler.ui.MacroScreen
 import io.github.dodotechhub.androidscheduler.ui.MacroRow
 import io.github.dodotechhub.androidscheduler.ui.ObjectScreen
 import io.github.dodotechhub.androidscheduler.ui.categoryOf
@@ -44,14 +50,38 @@ import java.util.Date
 import java.util.UUID
 
 class MainActivity : ComponentActivity() {
+    private val editor: EditorViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { AppTheme { Screen() } }
+        setContent { AppTheme { Root(editor) } }
     }
 }
 
 @Composable
-private fun Screen() {
+private fun Root(vm: EditorViewModel) {
+    val app = LocalContext.current.app
+    BackHandler(enabled = vm.stack.size > 1) { vm.back() }
+    when (val d = vm.stack.last()) {
+        Dest.Macros -> Screen(onOpen = vm::open, onNew = vm::newMacro)
+        Dest.Edit -> vm.draft?.let { draft ->
+            MacroScreen(
+                draft, app.editors, vm.message(app.editors),
+                onBack = vm::back,
+                onSave = { vm.save(app.registry, app.editors, app.repo) },
+                onDelete = { vm.delete(app.repo) },
+                onOpenItem = vm::openItem,
+                onAdd = vm::add,
+            )
+        }
+        is Dest.Item -> vm.draft?.let { draft ->
+            ItemScreen(d.kind, draft.item(d.kind, d.key), app.editors, { draft.setConfig(d.kind, d.key, it) }, vm::back)
+        }
+    }
+}
+
+@Composable
+private fun Screen(onOpen: (Macro) -> Unit, onNew: () -> Unit) {
     val app = LocalContext.current.app
     val macros by app.repo.macros.collectAsState()
     val alarmsBlocked by app.alarmsBlocked.collectAsState()
@@ -67,6 +97,7 @@ private fun Screen() {
     val log = remember(tick, macros) { app.log.entries.asReversed() }
 
     ObjectScreen("Macros") {
+        item { Button(onNew) { Text("New macro") } }
         if (optimized && macros.any(Macro::enabled)) item {
             Column {
                 Text("Battery optimization is on; macros may stop in the background.")
@@ -82,6 +113,7 @@ private fun Screen() {
                 categories = (m.triggers + m.constraints + m.actions).map { categoryOf(it.typeId) }.distinct(),
                 onEnabled = { app.setEnabled(m.id, it) },
                 onDelete = { runCatching { app.repo.delete(m.id) } },
+                onOpen = { onOpen(m) },
             )
             if (alarmsBlocked && m.enabled && m.triggers.any { it is DayTimeTrigger }) Column {
                 Text("Needs \"Alarms & reminders\" access; it will not fire.", color = MaterialTheme.colorScheme.error)

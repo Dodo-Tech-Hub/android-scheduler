@@ -65,7 +65,7 @@ CI target: GitHub Actions builds a signed release APK and attaches it to a GitHu
 
 ## UI
 
-Every screen follows `docs/ui-guide.md` (theme, choice controls, one screen per object, category icons, accessibility). Use the shared components in `app/src/main/java/io/github/dodotechhub/androidscheduler/ui/`.
+Every screen follows `docs/ui-guide.md` (theme, choice controls, one screen per object, category icons, accessibility). Use the shared components in `app/src/main/java/io/github/dodotechhub/androidscheduler/ui/`. A new trigger/action/constraint type also registers an `ItemEditor` in `App.kt` (see `docs/ui-guide.md`).
 
 ## Android constraints that shape the design
 
