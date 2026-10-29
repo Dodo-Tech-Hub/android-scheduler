@@ -6,7 +6,7 @@ Requires `macro-engine` group 1 (project scaffold). Apply before `trigger-day-ti
 
 - [x] 1.1 Set `android:exported` explicitly on every manifest component (`false` except the launcher activity) and add the manifest JVM test (explicit exported, allowlist, no cleartext, no backup); verify the test fails on a component without the attribute and passes after
 - [x] 1.2 On the Pixel, with the boot receiver `exported="false"`, reboot and verify the service starts; record the result in `design.md` Risks. If it does not start, set it to exported, add an action check, add it to the allowlist, and verify a unit test that an unexpected action is ignored
-- [ ] 1.3 Verify from a shell that another app cannot reach internal receivers: `adb shell am broadcast -n io.github.dodotechhub.androidscheduler/<receiver>` is refused for each non-exported receiver
+- [x] 1.3 Verify from a shell that another app cannot reach internal receivers: `adb shell am broadcast -n io.github.dodotechhub.androidscheduler/<receiver>` is refused for each non-exported receiver
 
 ## 2. Pending intents and data
 
@@ -39,6 +39,7 @@ Done and checked:
 - 1.2: with `.BootReceiver` non-exported, after a reboot (app launched once beforehand, nobody opened it after) `EngineService` was running in the foreground. The service does not start if the app is in the stopped state (after `am force-stop`, or before its first launch), which is standard Android behavior for every app.
 - 2.4: after `adb uninstall` and reinstall, the first launch showed the app with no permission prompt (the only ungranted permission is POST_NOTIFICATIONS, never requested).
 
+- 1.3 (checked later the same day): `am startservice` on `.EngineService` was refused ("not exported"). With the app process killed (`kill -9`, not stopped), `am broadcast -n` to `.BootReceiver` and to `.AlarmReceiver` started no process, while `am start` of the exported `.MainActivity` did, so neither non-exported receiver took the broadcast.
+
 Not done:
-- 1.3: `am startservice` on `.EngineService` was refused ("not exported"), but `am broadcast` to `.BootReceiver` and `.AlarmReceiver` only reports `result=0` with no denial in logcat, so receiver refusal is not shown.
 - 4.1: integration check, blocked by 1.3.
