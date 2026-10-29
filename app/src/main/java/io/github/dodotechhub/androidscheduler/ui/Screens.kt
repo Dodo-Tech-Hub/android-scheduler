@@ -4,6 +4,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -38,12 +39,18 @@ fun CategoryIcon(category: Category, modifier: Modifier = Modifier) {
 /** One screen per parent object: a top bar and a single vertical scroll holding its [Section]s. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ObjectScreen(title: String, onBack: (() -> Unit)? = null, content: LazyListScope.() -> Unit) {
+fun ObjectScreen(
+    title: String,
+    onBack: (() -> Unit)? = null,
+    actions: @Composable RowScope.() -> Unit = {},
+    content: LazyListScope.() -> Unit,
+) {
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(title) },
                 navigationIcon = { if (onBack != null) AppIconButton(Icons.AutoMirrored.Filled.ArrowBack, "Back", onBack) },
+                actions = actions,
             )
         },
     ) { padding ->

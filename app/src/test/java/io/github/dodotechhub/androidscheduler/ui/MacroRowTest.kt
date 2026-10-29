@@ -24,7 +24,7 @@ class MacroRowTest {
         var enabled: Boolean? = null
         var deleted = false
         rule.setContent {
-            AppTheme { MacroRow("Night mode", false, true, cats, { enabled = it }, { deleted = true }) }
+            AppTheme { MacroRow("Night mode", false, true, cats, { enabled = it }, { deleted = true }, {}) }
         }
         rule.onNodeWithText("Night mode").assertIsDisplayed()
         rule.assertClickablesAccessible()
@@ -37,8 +37,19 @@ class MacroRowTest {
         assertTrue(deleted)
     }
 
+    @Test fun `tapping the name opens the macro but the switch does not`() {
+        var opened = 0
+        var enabled = false
+        rule.setContent { AppTheme { MacroRow("Night mode", false, true, cats, { enabled = it }, {}, { opened++ }) } }
+        rule.onNodeWithContentDescription("Turn on macro Night mode").performClick()
+        assertEquals(0, opened)
+        assertEquals(true, enabled)
+        rule.onNodeWithText("Night mode").performClick()
+        assertEquals(1, opened)
+    }
+
     @Test fun `macro with an error cannot be switched on`() {
-        rule.setContent { AppTheme { MacroRow("Broken", false, false, cats, {}, {}) } }
+        rule.setContent { AppTheme { MacroRow("Broken", false, false, cats, {}, {}, {}) } }
         rule.onNodeWithContentDescription("Turn on macro Broken").assertIsNotEnabled()
     }
 }
