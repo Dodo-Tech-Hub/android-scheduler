@@ -29,10 +29,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import io.github.dodotechhub.androidscheduler.engine.Event
 import io.github.dodotechhub.androidscheduler.engine.Macro
 import io.github.dodotechhub.androidscheduler.trigger.AndroidAlarmScheduler
 import io.github.dodotechhub.androidscheduler.trigger.DayTimeTrigger
 import java.time.ZonedDateTime
+import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonObject
 import java.text.DateFormat
 import java.util.Date
 import java.util.UUID
@@ -101,6 +104,19 @@ private fun Screen() {
                     listOf(app.registry.createTrigger(DayTimeTrigger.TYPE, cfg)),
                 )) }
             }) { Text("Seed Day/Time test macro (now + 2 min)") }
+        }
+        if (app.registry.hasTrigger("debug.timer")) item {
+            Button({
+                // Foreground run of the spike; the macro below repeats it from the service every 15 s.
+                kotlinx.coroutines.GlobalScope.launch { app.registry.createAction("debug.wifi_spike", JsonObject(emptyMap())).run(Event("debug")) }
+            }) { Text("Wi-Fi spike (foreground)") }
+            Button({
+                runCatching { app.repo.create(Macro(
+                    UUID.randomUUID().toString(), "Wi-Fi spike (service) ${macros.size + 1}", false,
+                    listOf(app.registry.createTrigger("debug.timer", JsonObject(emptyMap()))),
+                    actions = listOf(app.registry.createAction("debug.wifi_spike", JsonObject(emptyMap()))),
+                )) }
+            }) { Text("Add Wi-Fi spike macro (service, every 15 s)") }
         }
         item { Text("Run log", style = MaterialTheme.typography.titleMedium) }
         items(log) {

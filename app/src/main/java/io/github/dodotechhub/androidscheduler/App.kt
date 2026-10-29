@@ -33,7 +33,7 @@ class App : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) registerDebugTypes(registry)
+        if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) registerDebugTypes(registry, this)
         val alarms = AndroidAlarmScheduler(this)
         registry.trigger(DayTimeTrigger.TYPE) { DayTimeTrigger.fromConfig(it, alarms) { alarmsBlocked.value = true } }
         repo = MacroRepository(MacroStorage(File(filesDir, "macros.json"), registry))
