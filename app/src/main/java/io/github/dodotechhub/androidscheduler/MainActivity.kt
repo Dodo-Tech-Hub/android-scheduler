@@ -2,6 +2,8 @@ package io.github.dodotechhub.androidscheduler
 
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
@@ -27,7 +29,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import io.github.dodotechhub.androidscheduler.engine.Event
 import io.github.dodotechhub.androidscheduler.engine.Macro
+import io.github.dodotechhub.androidscheduler.trigger.AndroidAlarmScheduler
+import io.github.dodotechhub.androidscheduler.trigger.DayTimeTrigger
+import java.time.ZonedDateTime
+import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonObject
 import java.text.DateFormat
 import java.util.Date
 import java.util.UUID
@@ -43,6 +51,7 @@ class MainActivity : ComponentActivity() {
 private fun Screen() {
     val app = LocalContext.current.app
     val macros by app.repo.macros.collectAsState()
+    val alarmsBlocked by app.alarmsBlocked.collectAsState()
     val pm = LocalContext.current.getSystemService(Context.POWER_SERVICE) as PowerManager
     // Read at composition time; refreshes when the activity is recreated or macros change.
     val optimized = !pm.isIgnoringBatteryOptimizations(LocalContext.current.packageName)
@@ -70,6 +79,12 @@ private fun Screen() {
                 Text(m.name, Modifier.weight(1f))
                 Switch(m.enabled, { app.setEnabled(m.id, it) }, enabled = m.error == null)
             }
+            if (alarmsBlocked && m.enabled && m.triggers.any { it is DayTimeTrigger }) Column {
+                Text("Needs \"Alarms & reminders\" access; it will not fire.", color = MaterialTheme.colorScheme.error)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) Button({
+                    ctx.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${ctx.packageName}")))
+                }) { Text("Open Alarms & reminders") }
+            }
         }
         if (app.registry.hasTrigger("debug.timer")) item {
             Button({
@@ -79,6 +94,29 @@ private fun Screen() {
                     actions = listOf(app.registry.createAction("debug.noop", kotlinx.serialization.json.JsonObject(emptyMap()))),
                 )) }
             }) { Text("Add debug macro (fires every 15 s)") }
+        }
+        if (app.registry.hasTrigger("debug.timer")) item {
+            Button({
+                val at = ZonedDateTime.now().plusMinutes(2)
+                val cfg = DayTimeTrigger(at.toLocalTime(), setOf(at.dayOfWeek), AndroidAlarmScheduler(ctx)).config
+                runCatching { app.repo.create(Macro(
+                    UUID.randomUUID().toString(), "Test Day/Time ${macros.size + 1}", false,
+                    listOf(app.registry.createTrigger(DayTimeTrigger.TYPE, cfg)),
+                )) }
+            }) { Text("Seed Day/Time test macro (now + 2 min)") }
+        }
+        if (app.registry.hasTrigger("debug.timer")) item {
+            Button({
+                // Foreground run of the spike; the macro below repeats it from the service every 15 s.
+                kotlinx.coroutines.GlobalScope.launch { app.registry.createAction("debug.wifi_spike", JsonObject(emptyMap())).run(Event("debug")) }
+            }) { Text("Wi-Fi spike (foreground)") }
+            Button({
+                runCatching { app.repo.create(Macro(
+                    UUID.randomUUID().toString(), "Wi-Fi spike (service) ${macros.size + 1}", false,
+                    listOf(app.registry.createTrigger("debug.timer", JsonObject(emptyMap()))),
+                    actions = listOf(app.registry.createAction("debug.wifi_spike", JsonObject(emptyMap()))),
+                )) }
+            }) { Text("Add Wi-Fi spike macro (service, every 15 s)") }
         }
         item { Text("Run log", style = MaterialTheme.typography.titleMedium) }
         items(log) {

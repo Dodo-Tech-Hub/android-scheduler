@@ -3,9 +3,17 @@ package io.github.dodotechhub.androidscheduler
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import io.github.dodotechhub.androidscheduler.trigger.DayTimeTrigger
+import java.util.TimeZone
 
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == Intent.ACTION_BOOT_COMPLETED) EngineService.startIfNeeded(context)
+        when (intent.action) {
+            Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED -> EngineService.startIfNeeded(context)
+            Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED -> {
+                TimeZone.setDefault(null) // drop the cached zone so "now" uses the new one
+                DayTimeTrigger.rearmAll()
+            }
+        }
     }
 }

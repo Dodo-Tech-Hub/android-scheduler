@@ -12,9 +12,12 @@ import io.github.dodotechhub.androidscheduler.engine.PermissionChecker
 import io.github.dodotechhub.androidscheduler.engine.Runner
 import io.github.dodotechhub.androidscheduler.engine.RunLog
 import io.github.dodotechhub.androidscheduler.engine.TypeRegistry
+import io.github.dodotechhub.androidscheduler.trigger.AndroidAlarmScheduler
+import io.github.dodotechhub.androidscheduler.trigger.DayTimeTrigger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import java.io.File
@@ -25,10 +28,14 @@ class App : Application() {
     lateinit var repo: MacroRepository
     lateinit var log: RunLog
     lateinit var engine: Engine
+    /** True when the system blocked an exact alarm for a Day/Time trigger ("Alarms & reminders" access). */
+    val alarmsBlocked = MutableStateFlow(false)
 
     override fun onCreate() {
         super.onCreate()
-        if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) registerDebugTypes(registry)
+        if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) registerDebugTypes(registry, this)
+        val alarms = AndroidAlarmScheduler(this)
+        registry.trigger(DayTimeTrigger.TYPE) { DayTimeTrigger.fromConfig(it, alarms) { alarmsBlocked.value = true } }
         repo = MacroRepository(MacroStorage(File(filesDir, "macros.json"), registry))
         val logFile = File(filesDir, "runlog.json")
         val serializer = ListSerializer(LogEntry.serializer())
