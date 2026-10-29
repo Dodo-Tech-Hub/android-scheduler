@@ -63,6 +63,10 @@ Needs the Android SDK (`local.properties` `sdk.dir` or `ANDROID_HOME`).
 
 CI target: GitHub Actions builds a signed release APK and attaches it to a GitHub Release on tag.
 
+## UI
+
+Every screen follows `docs/ui-guide.md` (theme, choice controls, one screen per object, category icons, accessibility). Use the shared components in `app/src/main/java/io/github/dodotechhub/androidscheduler/ui/`.
+
 ## Android constraints that shape the design
 
 - Android 14+ refuses to install apps targeting below API 23. targetSdk 28 is safe now; the floor may rise.

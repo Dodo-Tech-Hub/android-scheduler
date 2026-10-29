@@ -9,30 +9,25 @@ import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
 import io.github.dodotechhub.androidscheduler.action.AndroidWifi
 import io.github.dodotechhub.androidscheduler.action.WifiAction
 import io.github.dodotechhub.androidscheduler.action.WifiMode
 import io.github.dodotechhub.androidscheduler.engine.Event
+import io.github.dodotechhub.androidscheduler.ui.AppTheme
+import io.github.dodotechhub.androidscheduler.ui.MacroRow
+import io.github.dodotechhub.androidscheduler.ui.ObjectScreen
+import io.github.dodotechhub.androidscheduler.ui.categoryOf
 import io.github.dodotechhub.androidscheduler.engine.LogEntry
 import io.github.dodotechhub.androidscheduler.engine.Macro
 import io.github.dodotechhub.androidscheduler.engine.Outcome
@@ -51,7 +46,7 @@ import java.util.UUID
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { MaterialTheme { Screen() } }
+        setContent { AppTheme { Screen() } }
     }
 }
 
@@ -71,8 +66,7 @@ private fun Screen() {
     }
     val log = remember(tick, macros) { app.log.entries.asReversed() }
 
-    LazyColumn(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        item { Text("Macros", style = MaterialTheme.typography.titleLarge) }
+    ObjectScreen("Macros") {
         if (optimized && macros.any(Macro::enabled)) item {
             Column {
                 Text("Battery optimization is on; macros may stop in the background.")
@@ -83,10 +77,12 @@ private fun Screen() {
         }
         items(app.repo.errors) { Text(it, color = MaterialTheme.colorScheme.error) }
         items(macros, key = { it.id }) { m ->
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(m.name, Modifier.weight(1f))
-                Switch(m.enabled, { app.setEnabled(m.id, it) }, enabled = m.error == null)
-            }
+            MacroRow(
+                m.name, m.enabled, canEnable = m.error == null,
+                categories = (m.triggers + m.constraints + m.actions).map { categoryOf(it.typeId) }.distinct(),
+                onEnabled = { app.setEnabled(m.id, it) },
+                onDelete = { runCatching { app.repo.delete(m.id) } },
+            )
             if (alarmsBlocked && m.enabled && m.triggers.any { it is DayTimeTrigger }) Column {
                 Text("Needs \"Alarms & reminders\" access; it will not fire.", color = MaterialTheme.colorScheme.error)
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) Button({
