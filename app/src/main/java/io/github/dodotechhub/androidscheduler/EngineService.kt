@@ -34,7 +34,7 @@ class EngineService : Service() {
                 val enabled = macros.count(Macro::enabled)
                 if (enabled == 0) {
                     app.engine.stop()
-                    stopForeground(true)
+                    stopForeground(STOP_FOREGROUND_REMOVE)
                     stopSelf()
                 } else {
                     app.engine.sync(macros)
