@@ -16,7 +16,7 @@ context: |
 
 rules:
   design:
-    - Include a Security section: new entry points (exported components, intent filters), permissions or special access, and data stored or logged.
+    - "Include a Security section: new entry points (exported components, intent filters), permissions or special access, and data stored or logged."
 
 # Per-operation guidance (optional)
 # Add advisory guidance for how apply and archive work should be conducted.
