@@ -36,6 +36,6 @@ Builds on `macro-engine`: triggers implement `arm(onEvent)` / `disarm()`, regist
 ## Risks / Trade-offs
 
 - **Pixel defers `setExactAndAllowWhileIdle` in deep Doze** (it is rate-limited to about once per 9 minutes per app) → fine for one schedule; many Day/Time macros firing close together may slip. Mitigation: switch to `setAlarmClock` if the on-device Doze test misses the one-minute window.
-- **Exact alarms at targetSdk 28 on Android 16 are unverified** → task 3.2 checks `canScheduleExactAlarms()` on the Pixel and records the result here.
+- **Exact alarms at targetSdk 28 on Android 16** → verified on the Pixel 8 Pro (2026-10-29): the alarm is accepted with `exactAllowReason=compat` and fires without the "Alarms & reminders" grant, so the access error path does not trigger on this device. The seed button is gated on `FLAG_DEBUGGABLE` (debug types registered only for debuggable builds), not `BuildConfig.DEBUG`; release manifests carry no `debuggable`, so it is absent there.
 - **Alarm lost on app update** (alarms are cleared when the package is replaced) → re-arm on `MY_PACKAGE_REPLACED` in the same receiver as boot.
 - **Run log timing** depends on the engine's clock; tests use an injected clock.

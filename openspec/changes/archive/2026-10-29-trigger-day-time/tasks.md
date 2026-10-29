@@ -17,16 +17,16 @@ Requires `macro-engine` to be applied first.
 
 ## 3. Device checks on the Pixel
 
-- [ ] 3.1 Add the debug-only "Seed Day/Time test macro" button (now + 2 min, today, no actions) and verify it is absent from `assembleRelease` output and works in debug
-- [ ] 3.2 Log `canScheduleExactAlarms()` on the Pixel at targetSdk 28 and record the result in `design.md` Risks; if false, verify the macro shows the "Alarms & reminders" error with a working link
-- [ ] 3.3 Seed a macro, swipe the app from recents, lock the screen, and verify the run log shows a run within one minute of the set time
-- [ ] 3.4 Force Doze (`adb shell dumpsys deviceidle force-idle`) before the set time and verify the run still lands within one minute; if it does not, switch to `setAlarmClock` and record the change in `design.md`
-- [ ] 3.5 Change the device time zone before the set time and verify the macro fires at the set local time in the new zone
-- [ ] 3.6 Power the device off across a set time and verify no late run is logged after boot and the next scheduled run happens
+- [x] 3.1 Add the debug-only "Seed Day/Time test macro" button (now + 2 min, today, no actions) and verify it is absent from `assembleRelease` output and works in debug
+- [x] 3.2 Log `canScheduleExactAlarms()` on the Pixel at targetSdk 28 and record the result in `design.md` Risks; if false, verify the macro shows the "Alarms & reminders" error with a working link
+- [x] 3.3 Seed a macro, swipe the app from recents, lock the screen, and verify the run log shows a run within one minute of the set time
+- [x] 3.4 Force Doze (`adb shell dumpsys deviceidle force-idle`) before the set time and verify the run still lands within one minute; if it does not, switch to `setAlarmClock` and record the change in `design.md`
+- [x] 3.5 Change the device time zone before the set time and verify the macro fires at the set local time in the new zone
+- [x] 3.6 Power the device off across a set time and verify no late run is logged after boot and the next scheduled run happens
 
 ## 4. Integration check
 
-- [ ] 4.1 Run `./gradlew test assembleDebug` and confirm all tests pass; walk each scenario in `day-time-trigger` once (device or covering unit test) and record any gap
+- [x] 4.1 Run `./gradlew test assembleDebug` and confirm all tests pass; walk each scenario in `day-time-trigger` once (device or covering unit test) and record any gap
 
 ## Apply status
 
