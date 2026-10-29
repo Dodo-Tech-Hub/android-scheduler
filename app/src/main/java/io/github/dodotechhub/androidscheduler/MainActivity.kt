@@ -29,13 +29,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import io.github.dodotechhub.androidscheduler.action.AndroidWifi
+import io.github.dodotechhub.androidscheduler.action.WifiAction
+import io.github.dodotechhub.androidscheduler.action.WifiMode
 import io.github.dodotechhub.androidscheduler.engine.Event
+import io.github.dodotechhub.androidscheduler.engine.LogEntry
 import io.github.dodotechhub.androidscheduler.engine.Macro
+import io.github.dodotechhub.androidscheduler.engine.Outcome
+import io.github.dodotechhub.androidscheduler.engine.Runner
 import io.github.dodotechhub.androidscheduler.trigger.AndroidAlarmScheduler
 import io.github.dodotechhub.androidscheduler.trigger.DayTimeTrigger
 import java.time.ZonedDateTime
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import java.text.DateFormat
 import java.util.Date
 import java.util.UUID
@@ -107,6 +115,17 @@ private fun Screen() {
         }
         if (app.registry.hasTrigger("debug.timer")) item {
             Button({
+                val at = ZonedDateTime.now().plusMinutes(2)
+                val cfg = DayTimeTrigger(at.toLocalTime(), setOf(at.dayOfWeek), AndroidAlarmScheduler(ctx)).config
+                runCatching { app.repo.create(Macro(
+                    UUID.randomUUID().toString(), "Day/Time -> Wi-Fi off ${macros.size + 1}", false,
+                    listOf(app.registry.createTrigger(DayTimeTrigger.TYPE, cfg)),
+                    actions = listOf(app.registry.createAction(WifiAction.TYPE, buildJsonObject { put("mode", WifiMode.OFF.name) })),
+                )) }
+            }) { Text("Seed Day/Time -> Wi-Fi off (now + 2 min)") }
+        }
+        if (app.registry.hasTrigger("debug.timer")) item {
+            Button({
                 // Foreground run of the spike; the macro below repeats it from the service every 15 s.
                 kotlinx.coroutines.GlobalScope.launch { app.registry.createAction("debug.wifi_spike", JsonObject(emptyMap())).run(Event("debug")) }
             }) { Text("Wi-Fi spike (foreground)") }
@@ -117,6 +136,23 @@ private fun Screen() {
                     actions = listOf(app.registry.createAction("debug.wifi_spike", JsonObject(emptyMap()))),
                 )) }
             }) { Text("Add Wi-Fi spike macro (service, every 15 s)") }
+        }
+        if (app.registry.hasTrigger("debug.timer")) item {
+            // Runs a Wi-Fi action then a no-op through the runner, so the run log path is exercised.
+            for (mode in WifiMode.values()) Button({
+                val macro = Macro("debug", "Wi-Fi ${mode.name.lowercase()} (debug)", true,
+                    listOf(app.registry.createTrigger("debug.timer", JsonObject(emptyMap()))),
+                    actions = listOf(
+                        app.registry.createAction(WifiAction.TYPE, buildJsonObject { put("mode", mode.name) }),
+                        app.registry.createAction("debug.noop", JsonObject(emptyMap())),
+                    ))
+                kotlinx.coroutines.GlobalScope.launch {
+                    val wifi = AndroidWifi(ctx)
+                    val before = wifi.state()
+                    Runner(app.log).run(macro, Event("debug"))
+                    if (mode == WifiMode.TOGGLE) app.log.add(LogEntry(System.currentTimeMillis(), macro.name, Outcome.RAN, "Wi-Fi $before -> ${wifi.state()}"))
+                }
+            }) { Text("Run Wi-Fi action: ${mode.name.lowercase()}") }
         }
         item { Text("Run log", style = MaterialTheme.typography.titleMedium) }
         items(log) {

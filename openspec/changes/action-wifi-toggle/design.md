@@ -28,7 +28,7 @@ Builds on `macro-engine`: actions are `suspend` functions, failures are isolated
 
 ## Risks / Trade-offs
 
-- **Android 16 refuses `setWifiEnabled` even at targetSdk 28** → the spike catches it before any other work; revised options are Shizuku (needs the user to run it via ADB) or a separate helper APK. Either changes `AGENTS.md`.
+- **Android 16 refuses `setWifiEnabled` even at targetSdk 28** → spike passed on the Pixel 8 Pro (2026-10-29): `setWifiEnabled(false)` and `(true)` both returned true and `wifiState` went 3 → 1 → 3 (about 3 s each), from the open app and from the foreground service with the app swiped away and the screen locked (about 40 cycles, none refused). No system dialog was reported. Side effect: toggling Wi-Fi switches off Wireless debugging, so device tests over wireless `adb` need it re-enabled each time.
 - **The call works only from the foreground** (background restrictions) → the spike tests the background path explicitly; the engine always runs inside the foreground service, which should count as foreground.
 - **Future Android raises the minimum installable targetSdk above 28** → the whole approach breaks; tracked in `AGENTS.md`, out of scope here.
 - **Wi-Fi scanning "always available" setting** keeps the radio partly active when off → not visible to the user's Wi-Fi state; no action needed.

@@ -56,7 +56,8 @@ class Runner(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                log.add(LogEntry(clock(), macro.name, Outcome.ACTION_FAILED, "${a.typeId}: ${e::class.simpleName}"))
+                val why = if (e is ActionFailure) e.reason else e::class.simpleName
+                log.add(LogEntry(clock(), macro.name, Outcome.ACTION_FAILED, "${a.typeId}: $why"))
             }
         }
         log.add(LogEntry(clock(), macro.name, Outcome.RAN))

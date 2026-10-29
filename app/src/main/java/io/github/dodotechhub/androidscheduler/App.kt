@@ -4,6 +4,8 @@ import android.app.Application
 import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
+import io.github.dodotechhub.androidscheduler.action.AndroidWifi
+import io.github.dodotechhub.androidscheduler.action.WifiAction
 import io.github.dodotechhub.androidscheduler.engine.Engine
 import io.github.dodotechhub.androidscheduler.engine.LogEntry
 import io.github.dodotechhub.androidscheduler.engine.MacroRepository
@@ -36,6 +38,8 @@ class App : Application() {
         if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) registerDebugTypes(registry, this)
         val alarms = AndroidAlarmScheduler(this)
         registry.trigger(DayTimeTrigger.TYPE) { DayTimeTrigger.fromConfig(it, alarms) { alarmsBlocked.value = true } }
+        val wifi = AndroidWifi(this)
+        registry.action(WifiAction.TYPE) { WifiAction.fromConfig(it, wifi) }
         repo = MacroRepository(MacroStorage(File(filesDir, "macros.json"), registry))
         val logFile = File(filesDir, "runlog.json")
         val serializer = ListSerializer(LogEntry.serializer())

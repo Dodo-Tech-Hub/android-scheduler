@@ -49,3 +49,6 @@ fun interface PermissionChecker {
     /** Returns the first permission in [needed] that is not granted, or null if all are. */
     fun firstMissing(needed: Set<String>): String?
 }
+
+/** An action failure whose [reason] is a fixed, developer-written string, safe to show in the run log (never event data). */
+class ActionFailure(val reason: String) : Exception(reason)
