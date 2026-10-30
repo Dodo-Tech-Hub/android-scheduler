@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/icon.svg" width="96" alt="Android Scheduler logo"></p>
+
 # Android Scheduler
 
 Open-source Android automation app (triggers -> actions -> constraints), similar to MacroDroid. Sideloaded APK, not on Google Play.

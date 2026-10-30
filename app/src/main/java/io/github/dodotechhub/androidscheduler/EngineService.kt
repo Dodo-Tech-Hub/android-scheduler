@@ -53,7 +53,7 @@ class EngineService : Service() {
     private fun notification(enabled: Int): Notification {
         val open = pendingActivity(this, MainActivity::class.java)
         return Notification.Builder(this, CHANNEL)
-            .setSmallIcon(android.R.drawable.ic_popup_reminder)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle("Android Scheduler")
             .setContentText("$enabled macro(s) enabled")
             .setContentIntent(open)

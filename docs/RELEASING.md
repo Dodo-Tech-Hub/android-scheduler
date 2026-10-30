@@ -27,3 +27,11 @@ Verify with `adb shell dumpsys package io.github.dodotechhub.androidscheduler` (
 | `.MainActivity` | Launcher entry point |
 
 `.BootReceiver` is `exported="false"`; the system still delivers `BOOT_COMPLETED`. If a device does not deliver it, set it exported, keep the action check, and add it here and to `SecurityRulesTest`.
+
+## App icon
+
+`docs/icon.svg` is the master; `app/src/main/res/drawable/ic_launcher_foreground.xml` and `ic_notification.xml` follow it, so edit all three together. Re-export the PNG for release pages and stores (macOS):
+
+```bash
+qlmanage -t -s 512 -o docs docs/icon.svg && mv docs/icon.svg.png docs/icon-512.png
+```
