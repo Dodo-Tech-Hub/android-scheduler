@@ -48,6 +48,11 @@ class MacroScreenTest {
         rule.onNodeWithText("Turn off Wi-Fi").assertIsDisplayed()
     }
 
+    @Test fun `macro screen has no home bar`() {
+        show(draft())
+        rule.onAllNodesWithText("Logs").assertCountEquals(0)
+    }
+
     @Test fun `constraints section says none are available and has no add control`() {
         show(draft())
         rule.onNodeWithText("No constraints are available yet.").assertIsDisplayed()

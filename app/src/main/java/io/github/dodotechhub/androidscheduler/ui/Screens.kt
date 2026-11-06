@@ -43,9 +43,14 @@ fun ObjectScreen(
     title: String,
     onBack: (() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
+    bottomBar: @Composable () -> Unit = {},
+    /** When set, the list gets extra bottom padding so its last row clears the button. */
+    floatingActionButton: (@Composable () -> Unit)? = null,
     content: LazyListScope.() -> Unit,
 ) {
     Scaffold(
+        bottomBar = bottomBar,
+        floatingActionButton = floatingActionButton ?: {},
         topBar = {
             TopAppBar(
                 title = { Text(title) },
@@ -56,7 +61,8 @@ fun ObjectScreen(
     ) { padding ->
         LazyColumn(
             Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(16.dp),
+            // 56 dp button + 16 dp margin + 16 dp gap below the last row.
+            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = if (floatingActionButton != null) 88.dp else 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
             content = content,
         )

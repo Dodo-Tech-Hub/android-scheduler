@@ -9,45 +9,36 @@ import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
-import androidx.activity.viewModels
 import androidx.activity.compose.setContent
+import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import io.github.dodotechhub.androidscheduler.action.AndroidWifi
-import io.github.dodotechhub.androidscheduler.action.WifiAction
-import io.github.dodotechhub.androidscheduler.action.WifiMode
-import io.github.dodotechhub.androidscheduler.engine.Event
+import io.github.dodotechhub.androidscheduler.engine.Macro
+import io.github.dodotechhub.androidscheduler.trigger.DayTimeTrigger
 import io.github.dodotechhub.androidscheduler.ui.AppTheme
 import io.github.dodotechhub.androidscheduler.ui.Dest
 import io.github.dodotechhub.androidscheduler.ui.EditorViewModel
+import io.github.dodotechhub.androidscheduler.ui.HomeBar
 import io.github.dodotechhub.androidscheduler.ui.ItemScreen
-import io.github.dodotechhub.androidscheduler.ui.MacroScreen
+import io.github.dodotechhub.androidscheduler.ui.LogScreen
 import io.github.dodotechhub.androidscheduler.ui.MacroRow
+import io.github.dodotechhub.androidscheduler.ui.MacroScreen
+import io.github.dodotechhub.androidscheduler.ui.NewMacroButton
 import io.github.dodotechhub.androidscheduler.ui.ObjectScreen
+import io.github.dodotechhub.androidscheduler.ui.Tab
 import io.github.dodotechhub.androidscheduler.ui.categoryOf
-import io.github.dodotechhub.androidscheduler.engine.LogEntry
-import io.github.dodotechhub.androidscheduler.engine.Macro
-import io.github.dodotechhub.androidscheduler.engine.Outcome
-import io.github.dodotechhub.androidscheduler.engine.Runner
-import io.github.dodotechhub.androidscheduler.trigger.AndroidAlarmScheduler
-import io.github.dodotechhub.androidscheduler.trigger.DayTimeTrigger
-import java.time.ZonedDateTime
-import kotlinx.coroutines.launch
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
-import java.text.DateFormat
-import java.util.Date
-import java.util.UUID
+import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {
     private val editor: EditorViewModel by viewModels()
@@ -63,7 +54,10 @@ private fun Root(vm: EditorViewModel) {
     val app = LocalContext.current.app
     BackHandler(enabled = vm.stack.size > 1) { vm.back() }
     when (val d = vm.stack.last()) {
-        Dest.Macros -> Screen(onOpen = vm::open, onNew = vm::newMacro)
+        Dest.Macros -> when (vm.tab) {
+            Tab.Macros -> MacrosTab(vm.tab, vm::selectTab, onOpen = vm::open, onNew = vm::newMacro)
+            Tab.Logs -> LogsTab(vm.tab, vm::selectTab)
+        }
         Dest.Edit -> vm.draft?.let { draft ->
             MacroScreen(
                 draft, app.editors, vm.message(app.editors),
@@ -81,23 +75,16 @@ private fun Root(vm: EditorViewModel) {
 }
 
 @Composable
-private fun Screen(onOpen: (Macro) -> Unit, onNew: () -> Unit) {
-    val app = LocalContext.current.app
+private fun MacrosTab(tab: Tab, onTab: (Tab) -> Unit, onOpen: (Macro) -> Unit, onNew: () -> Unit) {
+    val ctx = LocalContext.current
+    val app = ctx.app
     val macros by app.repo.macros.collectAsState()
     val alarmsBlocked by app.alarmsBlocked.collectAsState()
-    val pm = LocalContext.current.getSystemService(Context.POWER_SERVICE) as PowerManager
+    val pm = ctx.getSystemService(Context.POWER_SERVICE) as PowerManager
     // Read at composition time; refreshes when the activity is recreated or macros change.
-    val optimized = !pm.isIgnoringBatteryOptimizations(LocalContext.current.packageName)
-    val ctx = LocalContext.current
-    // The run log is not observable; poll so new entries show while the screen is open.
-    var tick by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
-    androidx.compose.runtime.LaunchedEffect(Unit) {
-        while (true) { kotlinx.coroutines.delay(1000); tick++ }
-    }
-    val log = remember(tick, macros) { app.log.entries.asReversed() }
+    val optimized = !pm.isIgnoringBatteryOptimizations(ctx.packageName)
 
-    ObjectScreen("Macros") {
-        item { Button(onNew) { Text("New macro") } }
+    ObjectScreen("Macros", bottomBar = { HomeBar(tab, onTab) }, floatingActionButton = { NewMacroButton(onNew) }) {
         if (optimized && macros.any(Macro::enabled)) item {
             Column {
                 Text("Battery optimization is on; macros may stop in the background.")
@@ -107,6 +94,9 @@ private fun Screen(onOpen: (Macro) -> Unit, onNew: () -> Unit) {
             }
         }
         items(app.repo.errors) { Text(it, color = MaterialTheme.colorScheme.error) }
+        if (macros.isEmpty()) item {
+            Text("No macros yet. Tap + to add one.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         items(macros, key = { it.id }) { m ->
             MacroRow(
                 m.name, m.enabled, canEnable = m.error == null,
@@ -122,69 +112,17 @@ private fun Screen(onOpen: (Macro) -> Unit, onNew: () -> Unit) {
                 }) { Text("Open Alarms & reminders") }
             }
         }
-        if (app.registry.hasTrigger("debug.timer")) item {
-            Button({
-                runCatching { app.repo.create(Macro(
-                    UUID.randomUUID().toString(), "Debug timer ${macros.size + 1}", false,
-                    listOf(app.registry.createTrigger("debug.timer", kotlinx.serialization.json.JsonObject(emptyMap()))),
-                    actions = listOf(app.registry.createAction("debug.noop", kotlinx.serialization.json.JsonObject(emptyMap()))),
-                )) }
-            }) { Text("Add debug macro (fires every 15 s)") }
-        }
-        if (app.registry.hasTrigger("debug.timer")) item {
-            Button({
-                val at = ZonedDateTime.now().plusMinutes(2)
-                val cfg = DayTimeTrigger(at.toLocalTime(), setOf(at.dayOfWeek), AndroidAlarmScheduler(ctx)).config
-                runCatching { app.repo.create(Macro(
-                    UUID.randomUUID().toString(), "Test Day/Time ${macros.size + 1}", false,
-                    listOf(app.registry.createTrigger(DayTimeTrigger.TYPE, cfg)),
-                )) }
-            }) { Text("Seed Day/Time test macro (now + 2 min)") }
-        }
-        if (app.registry.hasTrigger("debug.timer")) item {
-            Button({
-                val at = ZonedDateTime.now().plusMinutes(2)
-                val cfg = DayTimeTrigger(at.toLocalTime(), setOf(at.dayOfWeek), AndroidAlarmScheduler(ctx)).config
-                runCatching { app.repo.create(Macro(
-                    UUID.randomUUID().toString(), "Day/Time -> Wi-Fi off ${macros.size + 1}", false,
-                    listOf(app.registry.createTrigger(DayTimeTrigger.TYPE, cfg)),
-                    actions = listOf(app.registry.createAction(WifiAction.TYPE, buildJsonObject { put("mode", WifiMode.OFF.name) })),
-                )) }
-            }) { Text("Seed Day/Time -> Wi-Fi off (now + 2 min)") }
-        }
-        if (app.registry.hasTrigger("debug.timer")) item {
-            Button({
-                // Foreground run of the spike; the macro below repeats it from the service every 15 s.
-                kotlinx.coroutines.GlobalScope.launch { app.registry.createAction("debug.wifi_spike", JsonObject(emptyMap())).run(Event("debug")) }
-            }) { Text("Wi-Fi spike (foreground)") }
-            Button({
-                runCatching { app.repo.create(Macro(
-                    UUID.randomUUID().toString(), "Wi-Fi spike (service) ${macros.size + 1}", false,
-                    listOf(app.registry.createTrigger("debug.timer", JsonObject(emptyMap()))),
-                    actions = listOf(app.registry.createAction("debug.wifi_spike", JsonObject(emptyMap()))),
-                )) }
-            }) { Text("Add Wi-Fi spike macro (service, every 15 s)") }
-        }
-        if (app.registry.hasTrigger("debug.timer")) item {
-            // Runs a Wi-Fi action then a no-op through the runner, so the run log path is exercised.
-            for (mode in WifiMode.values()) Button({
-                val macro = Macro("debug", "Wi-Fi ${mode.name.lowercase()} (debug)", true,
-                    listOf(app.registry.createTrigger("debug.timer", JsonObject(emptyMap()))),
-                    actions = listOf(
-                        app.registry.createAction(WifiAction.TYPE, buildJsonObject { put("mode", mode.name) }),
-                        app.registry.createAction("debug.noop", JsonObject(emptyMap())),
-                    ))
-                kotlinx.coroutines.GlobalScope.launch {
-                    val wifi = AndroidWifi(ctx)
-                    val before = wifi.state()
-                    Runner(app.log).run(macro, Event("debug"))
-                    if (mode == WifiMode.TOGGLE) app.log.add(LogEntry(System.currentTimeMillis(), macro.name, Outcome.RAN, "Wi-Fi $before -> ${wifi.state()}"))
-                }
-            }) { Text("Run Wi-Fi action: ${mode.name.lowercase()}") }
-        }
-        item { Text("Run log", style = MaterialTheme.typography.titleMedium) }
-        items(log) {
-            Text("${DateFormat.getTimeInstance().format(Date(it.time))}  ${it.macro}  ${it.outcome}  ${it.detail}")
-        }
     }
+}
+
+@Composable
+private fun LogsTab(tab: Tab, onTab: (Tab) -> Unit) {
+    val app = LocalContext.current.app
+    // The run log is not observable; poll so new entries show while this tab is open.
+    var tick by remember { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) {
+        while (true) { delay(1000); tick++ }
+    }
+    val entries = remember(tick) { app.log.entries }
+    LogScreen(entries, bottomBar = { HomeBar(tab, onTab) })
 }

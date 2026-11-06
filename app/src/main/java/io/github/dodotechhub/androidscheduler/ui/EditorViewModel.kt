@@ -20,11 +20,18 @@ class EditorViewModel : ViewModel() {
         private set
     var draft by mutableStateOf<MacroDraft?>(null)
         private set
+    /** Selected home tab; kept here so a rotation keeps it. */
+    var tab by mutableStateOf(Tab.Macros)
+        private set
     /** True after a Save attempt, so the missing-piece message shows (and clears itself as the draft is fixed). */
     var tried by mutableStateOf(false)
         private set
     var storageError by mutableStateOf<String?>(null)
         private set
+
+    fun selectTab(t: Tab) {
+        tab = t
+    }
 
     fun newMacro() = start(MacroDraft.empty())
 
