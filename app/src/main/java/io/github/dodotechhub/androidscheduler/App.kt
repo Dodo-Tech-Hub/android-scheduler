@@ -2,7 +2,6 @@ package io.github.dodotechhub.androidscheduler
 
 import android.app.Application
 import android.content.Context
-import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import io.github.dodotechhub.androidscheduler.action.AndroidWifi
 import io.github.dodotechhub.androidscheduler.action.WifiAction
@@ -41,7 +40,6 @@ class App : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) registerDebugTypes(registry, this)
         val alarms = AndroidAlarmScheduler(this)
         registry.trigger(DayTimeTrigger.TYPE) { DayTimeTrigger.fromConfig(it, alarms) { alarmsBlocked.value = true } }
         editors.register(Kind.Trigger, dayTimeEditor())

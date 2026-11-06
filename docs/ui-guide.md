@@ -20,6 +20,13 @@ Rules every screen follows. They come from the `app-ui` spec (`openspec/changes/
 | Minimum touch target | Material 3 controls, `AppIconButton` | 48 x 48 dp. Compose grows the touch area of every clickable to 48 dp; custom tappables must not shrink it. |
 | Content descriptions | `AppIconButton(contentDescription = ...)`, `CategoryIcon` | The description is a required parameter. `CategoryIcon` is decorative (hidden from screen readers) because the row text carries the meaning. Name the action and the object: "Delete macro Night mode". |
 
+## Home layout
+
+- Two tabs in a bottom bar (`HomeBar`): Macros and Logs, each with an icon and a label. The bar shows only on those two screens; macro and item screens are full screen. Tab icons are core Material icons (`Menu`, `Info`).
+- New macro is the round `NewMacroButton` (floating, bottom right, spoken label "New macro"), on the Macros tab only. Pass it to `ObjectScreen(floatingActionButton = ...)`, which adds the bottom padding so the last row stays reachable.
+- The Logs tab (`LogScreen`) lists run log entries newest first with plain outcomes (`outcomeText`).
+- No debug or seed controls ship in any build.
+
 ## Adding an editor for a new type
 
 A new trigger, action or constraint type needs its settings form, or it cannot be added or changed from the app.

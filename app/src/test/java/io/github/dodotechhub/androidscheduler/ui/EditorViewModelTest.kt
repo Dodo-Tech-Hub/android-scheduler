@@ -24,6 +24,16 @@ class EditorViewModelTest {
     }
     private fun repo() = MacroRepository(MacroStorage(File(tmp.root, "macros.json"), registry))
 
+    @Test fun `tab starts on Macros and can switch`() {
+        val vm = EditorViewModel()
+        assertEquals(Tab.Macros, vm.tab)
+        vm.selectTab(Tab.Logs)
+        assertEquals(Tab.Logs, vm.tab)
+        vm.newMacro()
+        vm.back()
+        assertEquals(Tab.Logs, vm.tab) // returning from the editor keeps the tab
+    }
+
     @Test fun `new macro opens the edit screen and back drops the draft`() {
         val vm = EditorViewModel()
         vm.newMacro()
