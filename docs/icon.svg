@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="432" height="432">
+  <!-- Master of the launcher icon. Android copy: res/drawable/ic_launcher_foreground.xml -->
+  <rect width="108" height="108" fill="#1A1A1A"/>
+  <g transform="translate(20.6 18.7) scale(0.76)" fill="none" stroke="#F5F3EC" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke-width="3.6" d="M60 64 C60 59 67.2 58.1 71.7 51.5 A32 27 0 1 0 28 61.4 C35.2 64.9 38.7 54.9 47.36 52.56 A13 13 0 0 0 40.64 27.44 A13 13 0 0 0 36 50.24"/>
+    <path stroke-width="6" d="M60 67 L60 79"/>
+    <path stroke-width="3.4" d="M55.5 64.5 L64.5 64.5"/>
+    <path stroke-width="3" d="M52.49 52.12 L54.61 55.16 M35.51 52.12 L33.39 55.16"/>
+    <path fill="#F5F3EC" stroke="none" d="M28.29 34.81 A4.2 4.2 0 0 1 32.87 27.77 Z M50 24.59 A4.2 4.2 0 0 1 56.8 29.53 Z"/>
+    <g transform="translate(44 40) scale(0.72)" fill="#F5F3EC" stroke="none">
+      <path fill-rule="evenodd" d="M-8.2 0 A8.2 8.2 0 1 1 8.2 0 A8.2 8.2 0 1 1 -8.2 0 Z M-3.4 0 A3.4 3.4 0 1 0 3.4 0 A3.4 3.4 0 1 0 -3.4 0 Z"/>
+      <path d="M-2 -11.5 H2 V-6.5 H-2 Z M-2 6.5 H2 V11.5 H-2 Z"/>
+      <path d="M-2 -11.5 H2 V-6.5 H-2 Z M-2 6.5 H2 V11.5 H-2 Z" transform="rotate(45)"/>
+      <path d="M-2 -11.5 H2 V-6.5 H-2 Z M-2 6.5 H2 V11.5 H-2 Z" transform="rotate(90)"/>
+      <path d="M-2 -11.5 H2 V-6.5 H-2 Z M-2 6.5 H2 V11.5 H-2 Z" transform="rotate(135)"/>
+    </g>
+  </g>
+</svg>
