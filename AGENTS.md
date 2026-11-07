@@ -8,7 +8,7 @@ Scaffold and `macro-engine` core exist (`app/`). Git and OpenSpec are initialize
 
 ## Project
 
-Open-source Android automation app, MacroDroid-like (triggers -> actions -> constraints). Name: Android Scheduler. Package ID: `io.github.dodotechhub.android-scheduler`. Repo: GitHub org `Dodo-Tech-Hub`. Distributed via GitHub Releases (sideloaded APK), not Google Play.
+Open-source Android automation app, MacroDroid-like (triggers -> actions -> constraints). Name: Scheduler. Package ID: `io.github.dodotechhub.android-scheduler`. Repo: GitHub org `Dodo-Tech-Hub`. Distributed via GitHub Releases (sideloaded APK), not Google Play.
 
 ## Planned stack
 

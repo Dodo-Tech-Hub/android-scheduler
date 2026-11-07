@@ -15,16 +15,20 @@ Rules every screen follows. They come from the `app-ui` spec (`openspec/changes/
 | Inline choices for short option sets | `ChoiceRow` (one of up to 4), `MultiChoiceRow` (several of up to 7) | All options visible, one tap, no menu. `ChoiceRow` falls back to a radio list when labels are long. Both refuse more options than their limit. |
 | Combo box for long option sets | `ComboBox` | More than 4 options: type to filter, current value stays in the field, free text is never a value. No plain drop-down menus. |
 | One screen per parent object | `ObjectScreen` + `Section` | One vertical scroll, labelled sections. No sub-screens or dialogs for settings. Only system pickers (such as the time picker) may open on top. |
-| Category identity | `Category`, `categoryOf(typeId)`, `CategoryIcon` | One icon and one color per category and theme. A new type adds its line to `categoryOf`. |
+| Category identity | `Category`, `categoryOf(typeId)`, `CategoryIcon` | One icon and one color per category and theme. A new type adds its line to `categoryOf`. The add buttons on the macro screen (`TypePicker`) show the category icon too, in two equal columns; more than 4 types use a combo box instead. |
 | Friendly wording | (writing rule) | See below. |
 | Minimum touch target | Material 3 controls, `AppIconButton` | 48 x 48 dp. Compose grows the touch area of every clickable to 48 dp; custom tappables must not shrink it. |
 | Content descriptions | `AppIconButton(contentDescription = ...)`, `CategoryIcon` | The description is a required parameter. `CategoryIcon` is decorative (hidden from screen readers) because the row text carries the meaning. Name the action and the object: "Delete macro Night mode". |
 
 ## Home layout
 
-- Two tabs in a bottom bar (`HomeBar`): Macros and Logs, each with an icon and a label. The bar shows only on those two screens; macro and item screens are full screen. Tab icons are core Material icons (`Menu`, `Info`).
+- Four tabs in a bottom bar (`HomeBar`): Macros, Logs, Permissions and Settings, each with an icon and a label. The bar shows only on those four screens; macro and item screens are full screen. Tab icons are Material icons (`Menu`, `Info`, `Lock`, `Settings`).
 - New macro is the round `NewMacroButton` (floating, bottom right, spoken label "New macro"), on the Macros tab only. Pass it to `ObjectScreen(floatingActionButton = ...)`, which adds the bottom padding so the last row stays reachable.
-- The Logs tab (`LogScreen`) lists run log entries newest first with plain outcomes (`outcomeText`).
+- The Logs tab (`LogScreen`) lists run log entries newest first with plain outcomes (`outcomeText`; a ran entry reads "Ran: triggered by <trigger type>"). A share-icon button in the top bar, spoken "Export log", opens the system save picker and writes the log as JSON lines.
+- The Permissions tab (`PermissionsScreen`) lists every entry of the permission catalog as a card: name, one-line reason, a status mark (check icon and "Allowed", or warning icon and "Not allowed"; never color alone) and an "Allow" button, spoken "Allow <name>", on not-allowed rows only. A note names "Allow restricted settings" for sideloaded installs. A feature adds its row by registering a `PermissionInfo` in `App.kt`.
+- Item screens (`ItemScreen`, one trigger, constraint or action) show a check icon at the top right, spoken "Done", through the `actions` slot of `ObjectScreen`. It does what back does: return to the macro screen with the edits kept in the draft. Nothing is stored until the macro's "Save".
+- The Settings tab shows `SettingsScreen` with the bottom bar: Appearance (theme Auto, Light, Dark as a `ChoiceRow`), Macros ("Start after reboot", a whole-row switch), Run log (clear), About (version, licence, Source code and Releases links).
+- A destructive action asks again on the same screen, not in a dialog: the button gives way to a question that states what is lost ("Remove all 35 entries?") and two buttons, the action and "Cancel". When there is nothing to remove, the button is disabled and says so.
 - No debug or seed controls ship in any build.
 
 ## Adding an editor for a new type
