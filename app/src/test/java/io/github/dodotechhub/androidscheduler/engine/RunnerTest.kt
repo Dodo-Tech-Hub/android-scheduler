@@ -31,6 +31,11 @@ class RunnerTest {
         assertEquals(listOf(Outcome.RAN), log.entries.map { it.outcome })
     }
 
+    @Test fun `ran entry records the trigger that started it`() = runTest {
+        runner.run(macro(), Event("battery.level"))
+        assertEquals("battery.level", log.entries.single().detail)
+    }
+
     @Test fun `false constraint skips actions`() = runTest {
         val a = FakeAction()
         runner.run(macro(listOf(FakeConstraint(true), FakeConstraint(false)), listOf(a)), Event("t"))
@@ -49,7 +54,7 @@ class RunnerTest {
         runner.run(macro(actions = listOf(a1, FakeAction("a2", error = RuntimeException("boom")), a3)), Event("t"))
         assertEquals(1, a3.seen.size)
         val failed = log.entries.single { it.outcome == Outcome.ACTION_FAILED }
-        assertTrue(failed.detail == "a2: RuntimeException")
+        assertTrue(failed.detail == "a2: Unexpected error: RuntimeException")
     }
 
     @Test fun `missing permission skips action, names permission, continues`() = runTest {

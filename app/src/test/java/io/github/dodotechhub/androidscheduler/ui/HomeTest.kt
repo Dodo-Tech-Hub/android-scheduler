@@ -35,6 +35,7 @@ class HomeTest {
         rule.setContent { AppTheme { HomeBar(tab) { tab = it } } }
         rule.onNodeWithText("Macros").assertIsDisplayed().assertIsSelected()
         rule.onNodeWithText("Logs").assertIsDisplayed().assertIsNotSelected()
+        rule.onNodeWithText("Settings").assertIsDisplayed().assertIsNotSelected()
         rule.onNodeWithText("Logs").performClick()
         assertEquals(Tab.Logs, tab)
         rule.onNodeWithText("Logs").assertIsSelected()
@@ -88,6 +89,18 @@ class HomeTest {
         assertEquals(tops.sorted(), tops)
     }
 
+    @Test fun `export button calls back and is absent without a handler`() {
+        var exported = 0
+        rule.setContent { AppTheme { LogScreen(emptyList(), onExport = { exported++ }) } }
+        rule.onNodeWithContentDescription("Export log").performClick()
+        assertEquals(1, exported)
+    }
+
+    @Test fun `no export button without a handler`() {
+        rule.setContent { AppTheme { LogScreen(emptyList()) } }
+        rule.onNodeWithContentDescription("Export log").assertDoesNotExist()
+    }
+
     @Test fun `empty log says nothing has run`() {
         rule.setContent { AppTheme { LogScreen(emptyList()) } }
         rule.onNodeWithText("Nothing has run yet.").assertIsDisplayed()
@@ -95,6 +108,7 @@ class HomeTest {
 
     @Test fun `outcome text`() {
         assertEquals("Ran", outcomeText(LogEntry(0, "m", Outcome.RAN)))
+        assertEquals("Ran: triggered by battery.level", outcomeText(LogEntry(0, "m", Outcome.RAN, "battery.level")))
         assertEquals("Action failed", outcomeText(LogEntry(0, "m", Outcome.ACTION_FAILED)))
         assertEquals("Action failed: why", outcomeText(LogEntry(0, "m", Outcome.ACTION_FAILED, "why")))
     }

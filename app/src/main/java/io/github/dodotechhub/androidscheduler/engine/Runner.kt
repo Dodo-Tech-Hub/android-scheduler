@@ -22,6 +22,12 @@ class RunLog(private val cap: Int = 500, initial: List<LogEntry> = emptyList(), 
         while (items.size > cap) items.removeFirst()
         onChange(items.toList())
     }
+
+    @Synchronized
+    fun clear() {
+        items.clear()
+        onChange(emptyList())
+    }
 }
 
 class Runner(
@@ -56,12 +62,25 @@ class Runner(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                val why = if (e is ActionFailure) e.reason else e::class.simpleName
-                log.add(LogEntry(clock(), macro.name, Outcome.ACTION_FAILED, "${a.typeId}: $why"))
+                log.add(LogEntry(clock(), macro.name, Outcome.ACTION_FAILED, "${a.typeId}: ${describeFailure(e)}"))
             }
         }
-        log.add(LogEntry(clock(), macro.name, Outcome.RAN))
+        log.add(LogEntry(clock(), macro.name, Outcome.RAN, event.trigger))
     }
+}
+
+/**
+ * Plain description plus the exception class, never its message: messages can echo event content.
+ * An [ActionFailure] already carries a fixed reason, which is used as is.
+ */
+internal fun describeFailure(e: Exception): String {
+    if (e is ActionFailure) return e.reason
+    val what = when (e) {
+        is SecurityException -> "Permission refused by the system"
+        is java.io.IOException -> "Network or file problem"
+        else -> "Unexpected error"
+    }
+    return "$what: ${e::class.simpleName}"
 }
 
 /** Arms triggers of enabled macros and disarms the rest. Call [sync] whenever the macro list changes. */

@@ -32,6 +32,8 @@ class EditorViewModelTest {
         vm.newMacro()
         vm.back()
         assertEquals(Tab.Logs, vm.tab) // returning from the editor keeps the tab
+        vm.selectTab(Tab.Permissions)
+        assertEquals(Tab.Permissions, vm.tab)
     }
 
     @Test fun `new macro opens the edit screen and back drops the draft`() {
