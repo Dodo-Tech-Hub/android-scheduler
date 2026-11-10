@@ -15,4 +15,12 @@ class RunLogContentTest {
         val json = Json.encodeToString(ListSerializer(LogEntry.serializer()), log.entries)
         assertFalse(json.contains("Alice") || json.contains("secret"))
     }
+
+    @Test fun `ran entry from an event with sender and text holds neither`() = runTest {
+        val log = RunLog()
+        val macro = Macro("1", "m", true, listOf(FakeTrigger()), actions = listOf(FakeAction()))
+        Runner(log).run(macro, Event("fake.trigger", mapOf("sender" to "Alice", "text" to "secret body")))
+        val json = runLogLines(log.entries)
+        assertFalse(json.contains("Alice") || json.contains("secret"))
+    }
 }

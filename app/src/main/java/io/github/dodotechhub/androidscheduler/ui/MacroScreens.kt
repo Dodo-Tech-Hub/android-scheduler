@@ -3,13 +3,18 @@ package io.github.dodotechhub.androidscheduler.ui
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
@@ -118,16 +123,29 @@ private fun ItemRow(
     }
 }
 
-/** Choose a type to add: every type as a button when there are [MAX_INLINE_SINGLE] or fewer, else a combo box. */
-@OptIn(ExperimentalLayoutApi::class)
+/**
+ * Choose a type to add: with [MAX_INLINE_SINGLE] or fewer types, buttons with the category icon in two equal columns
+ * (a lone last button keeps one column's width); with more, a combo box.
+ */
 @Composable
 fun TypePicker(kind: Kind, types: List<ItemEditor>, onPick: (ItemEditor) -> Unit) {
     if (types.size <= MAX_INLINE_SINGLE) {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Add ${kind.noun}", style = MaterialTheme.typography.labelLarge)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                types.forEach { t ->
-                    OutlinedButton({ onPick(t) }, Modifier.heightIn(min = 48.dp).semantics { contentDescription = "Add ${kind.noun} ${t.label}" }) { Text(t.label) }
+            types.chunked(2).forEach { pair ->
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    pair.forEach { t ->
+                        OutlinedButton(
+                            { onPick(t) },
+                            Modifier.weight(1f).fillMaxHeight().heightIn(min = 48.dp).semantics { contentDescription = "Add ${kind.noun} ${t.label}" },
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                        ) {
+                            CategoryIcon(categoryOf(t.typeId), Modifier.size(24.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(t.label, Modifier.weight(1f), maxLines = 2)
+                        }
+                    }
+                    if (pair.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
         }
@@ -140,7 +158,8 @@ fun TypePicker(kind: Kind, types: List<ItemEditor>, onPick: (ItemEditor) -> Unit
 @Composable
 fun ItemScreen(kind: Kind, item: DraftItem, editors: EditorRegistry, onChange: (JsonObject) -> Unit, onBack: () -> Unit) {
     val editor = editors.get(kind, item.typeId)
-    ObjectScreen(editors.label(kind, item.typeId), onBack) {
+    // Edits already live in the draft, so Done and back are the same step; Done is the one users can see.
+    ObjectScreen(editors.label(kind, item.typeId), onBack, actions = { AppIconButton(Icons.Filled.Check, "Done", onBack) }) {
         if (editor == null) {
             item { Text("This version of the app has no settings for this ${kind.noun} (${item.typeId}). It is kept as it is.") }
         } else {

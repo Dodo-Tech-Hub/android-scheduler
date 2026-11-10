@@ -43,11 +43,19 @@ private val AppShapes = Shapes(
     small = RoundedCornerShape(8.dp), medium = RoundedCornerShape(16.dp), large = RoundedCornerShape(24.dp),
 )
 
-/** Follows the system light/dark setting; recomposes when it changes. */
+/** The user's theme; AUTO follows the system. */
+enum class ThemeMode { AUTO, LIGHT, DARK }
+
+/** Light or dark per [mode]; in AUTO it follows the system setting and recomposes when that changes. */
 @Composable
-fun AppTheme(content: @Composable () -> Unit) {
+fun AppTheme(mode: ThemeMode = ThemeMode.AUTO, content: @Composable () -> Unit) {
+    val dark = when (mode) {
+        ThemeMode.AUTO -> isSystemInDarkTheme()
+        ThemeMode.LIGHT -> false
+        ThemeMode.DARK -> true
+    }
     MaterialTheme(
-        colorScheme = if (isSystemInDarkTheme()) DarkColors else LightColors,
+        colorScheme = if (dark) DarkColors else LightColors,
         shapes = AppShapes,
     ) {
         // The window background follows the theme at launch only (the activity is not recreated), so paint the page here.

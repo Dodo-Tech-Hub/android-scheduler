@@ -70,4 +70,23 @@ class ThemeTest {
         assertEquals(DarkColors.surface, renderedScheme().surface)
         rule.assertClickablesAccessible()
     }
+
+    private fun schemeFor(mode: ThemeMode): ColorScheme {
+        lateinit var scheme: ColorScheme
+        rule.setContent { AppTheme(mode) { scheme = MaterialTheme.colorScheme; Text("Hi") } }
+        rule.onNodeWithText("Hi").assertIsDisplayed()
+        return scheme
+    }
+
+    @Test @Config(qualifiers = "night") fun `light mode ignores a dark system`() {
+        assertEquals(LightColors.surface, schemeFor(ThemeMode.LIGHT).surface)
+    }
+
+    @Test @Config(qualifiers = "notnight") fun `dark mode ignores a light system`() {
+        assertEquals(DarkColors.surface, schemeFor(ThemeMode.DARK).surface)
+    }
+
+    @Test @Config(qualifiers = "night") fun `auto follows the system`() {
+        assertEquals(DarkColors.surface, schemeFor(ThemeMode.AUTO).surface)
+    }
 }

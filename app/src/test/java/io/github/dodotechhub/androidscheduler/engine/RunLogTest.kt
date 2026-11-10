@@ -16,4 +16,12 @@ class RunLogTest {
         log.add(LogEntry(9, "m", Outcome.ACTION_FAILED, "why"))
         assertEquals(listOf(3L, 9L), saved.map { it.time })
     }
+
+    @Test fun `clear empties the log and saves the empty list`() {
+        var saved: List<LogEntry>? = null
+        val log = RunLog(initial = List(3) { LogEntry(it.toLong(), "m", Outcome.RAN) }) { saved = it }
+        log.clear()
+        assertEquals(emptyList<LogEntry>(), log.entries)
+        assertEquals(emptyList<LogEntry>(), saved)
+    }
 }

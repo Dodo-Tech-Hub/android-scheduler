@@ -15,6 +15,7 @@ import io.github.dodotechhub.androidscheduler.trigger.dayTimeEditor
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -96,5 +97,48 @@ class MacroScreenTest {
         show(stored)
         rule.onNodeWithContentDescription("Delete macro Night mode").assertIsDisplayed()
         rule.onNodeWithText("x").assertIsDisplayed() // unknown type listed by its id
+    }
+
+    @Test fun `item screen has a Done button that goes back`() {
+        val d = draft()
+        val item = d.items(Kind.Trigger).first()
+        var back = 0
+        rule.setContent { AppTheme { ItemScreen(Kind.Trigger, item, editors, {}, { back++ }) } }
+        rule.onNodeWithContentDescription("Done").assertIsDisplayed()
+        rule.onNodeWithContentDescription("Done").performClick()
+        assertEquals(1, back)
+    }
+
+    @Test fun `item screen of a type with no editor still has Done`() {
+        val item = DraftItem(0, "unknown.type", buildJsonObject { })
+        var back = 0
+        rule.setContent { AppTheme { ItemScreen(Kind.Action, item, editors, {}, { back++ }) } }
+        rule.onNodeWithContentDescription("Done").performClick()
+        assertEquals(1, back)
+    }
+
+    private val threeActions = listOf(wifiEditor(), io.github.dodotechhub.androidscheduler.action.notificationEditor(), io.github.dodotechhub.androidscheduler.action.smsEditor())
+
+    @Test fun `add buttons sit in two equal columns`() {
+        rule.setContent { AppTheme { TypePicker(Kind.Action, threeActions) {} } }
+        val (a, b, c) = threeActions.map { rule.onNodeWithContentDescription("Add action ${it.label}").fetchSemanticsNode().boundsInRoot }
+        assertEquals(a.top, b.top)
+        assertEquals(a.width, b.width, 1f)
+        assertTrue(c.top > a.top)
+        assertEquals(a.left, c.left, 1f)
+        assertEquals(a.width, c.width, 1f)
+    }
+
+    @Test fun `add button click picks its type`() {
+        var picked: String? = null
+        rule.setContent { AppTheme { TypePicker(Kind.Action, threeActions) { picked = it.typeId } } }
+        rule.onNodeWithContentDescription("Add action Send SMS").performClick()
+        assertEquals("sms", picked)
+    }
+
+    @Test fun `more than four types use the dropdown`() {
+        val five = threeActions + dayTimeEditor() + io.github.dodotechhub.androidscheduler.trigger.batteryLevelEditor()
+        rule.setContent { AppTheme { TypePicker(Kind.Action, five) {} } }
+        rule.onAllNodesWithContentDescription("Add action Send SMS").assertCountEquals(0)
     }
 }

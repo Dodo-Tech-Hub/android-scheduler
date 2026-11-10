@@ -8,7 +8,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Card
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -25,13 +28,15 @@ import io.github.dodotechhub.androidscheduler.engine.Outcome
 import java.text.DateFormat
 import java.util.Date
 
-/** The two home tabs. Icons are from the core set, so no extra icon dependency. */
+/** The home tabs. Icons are from the core set, so no extra icon dependency. */
 enum class Tab(val label: String, val icon: ImageVector) {
     Macros("Macros", Icons.Filled.Menu),
     Logs("Logs", Icons.Filled.Info),
+    Permissions("Permissions", Icons.Filled.Lock),
+    Settings("Settings", Icons.Filled.Settings),
 }
 
-/** Bottom bar for the two home screens only. Each item has an icon and a text label. */
+/** Bottom bar for the home screens only. Each item has an icon and a text label. */
 @Composable
 fun HomeBar(selected: Tab, onSelect: (Tab) -> Unit) {
     NavigationBar {
@@ -54,14 +59,17 @@ fun outcomeText(e: LogEntry): String {
         Outcome.SKIPPED_BY_CONSTRAINT -> "Skipped: a condition was not met"
         Outcome.ACTION_FAILED -> "Action failed"
     }
-    return if (e.detail.isBlank()) base else "$base: ${e.detail}"
+    if (e.detail.isBlank()) return base
+    return if (e.outcome == Outcome.RAN) "$base: triggered by ${e.detail}" else "$base: ${e.detail}"
 }
 
 /** Run log, newest first. [entries] is in the order the log stores them (oldest first). */
 @Composable
-fun LogScreen(entries: List<LogEntry>, bottomBar: @Composable () -> Unit = {}) {
+fun LogScreen(entries: List<LogEntry>, onExport: (() -> Unit)? = null, bottomBar: @Composable () -> Unit = {}) {
     val format = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
-    ObjectScreen("Logs", bottomBar = bottomBar) {
+    ObjectScreen("Logs", actions = {
+        if (onExport != null) AppIconButton(Icons.Filled.Share, "Export log", onExport)
+    }, bottomBar = bottomBar) {
         if (entries.isEmpty()) item { Text("Nothing has run yet.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
         items(entries.asReversed()) { e ->
             Card(Modifier.fillMaxWidth()) {
