@@ -1,6 +1,6 @@
 # UI guide
 
-Rules every screen follows. They come from the `app-ui` spec (`openspec/changes/ui-guidelines/specs/app-ui/spec.md`, in `openspec/specs/app-ui/` once archived). Components live in `app/src/main/java/io/github/dodotechhub/androidscheduler/ui/`.
+Rules every screen follows. They come from the `app-ui` spec (`specs/003-ui-guidelines/spec.md`, amended by `011-add-button-icons` and `017-settings-screen`). Components live in `app/src/main/java/io/github/dodotechhub/androidscheduler/ui/`.
 
 ## Reference apps
 
