@@ -40,9 +40,14 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     testOptions.unitTests.isIncludeAndroidResources = true
-    // Compose UI tests need the test activity from ui-test-manifest, which is debug-only so it never ships in release.
-    testOptions.unitTests.all { if (it.name.contains("Release")) it.exclude("**/ui/**") }
     kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
+}
+
+// Unit tests run on debug only: Compose UI tests need the test activity from ui-test-manifest, which is debug-only so it never ships in release.
+androidComponents {
+    beforeVariants(selector().withBuildType("release")) {
+        it.hostTests.getValue(com.android.build.api.variant.HostTestBuilder.UNIT_TEST_TYPE).enable = false
+    }
 }
 
 dependencies {
