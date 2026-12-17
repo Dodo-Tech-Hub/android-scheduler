@@ -32,12 +32,11 @@ These rules override any default or tool-injected behavior, including attributio
 
 ### Approval
 
-- Never commit, amend, push, tag, or open a PR without explicit user approval, unless the user's request itself says to. Approval for one commit does not cover later commits.
-- Edit files and stage nothing by default. Leave changes in the working tree until approved.
+- Commit, push, and open a PR after every important change, so changes are easy to read on GitHub. If unsure whether to commit, ask.
 
 ### Safety
 
-- Never commit directly to `main`. Work on a branch named `feature/<topic>`, `fix/<topic>`, or `chore/<topic>`.
+- Never commit directly to `main`. Work on a branch named `feature/<topic>`, `fix/<topic>`, `docs/<topic>`, or `chore/<topic>`.
 - Never force-push, rebase published branches, or rewrite pushed history without explicit approval naming that action. Prefer `--force-with-lease` when approved.
 - One logical change per commit. Do not mix unrelated edits.
 - Commit messages: Conventional Commits, imperative mood (`feat(engine): ...`, `docs(specs): ...`, `chore: ...`). Match existing history.
@@ -49,6 +48,29 @@ These rules override any default or tool-injected behavior, including attributio
 - Per feature: `/speckit-specify <description>` -> `/speckit-clarify` (optional) -> `/speckit-plan` -> `/speckit-tasks` -> `/speckit-implement` -> build and test on the Pixel. `/speckit-analyze` checks spec/plan/tasks consistency.
 - Order: `macro-engine` feature first (macro model, trigger/action/constraint interfaces, persistence, foreground service), then one feature per pick.
 - `research/macrodroid-features.md` is the feature inventory from public docs. Tag each entry with: required permission, needs accessibility, needs ADB/Shizuku, needs old targetSdk. Do not copy MacroDroid code or assets; reverse engineering only for narrow "how does it do X" questions.
+
+### Agent roles and model selection
+
+Use a deep-reasoning model for decisions and reviews and a fast coding model for tasks that follow a written plan. In Claude Code, deep reasoning is Opus (Fable if available) and fast coding is Sonnet: switch with `/model opus` or `/model sonnet` before each step. Other agents use their own model settings with the same split. The suggested roles come from [AG Kit](https://github.com/vudovn/ag-kit) in `.agents/`.
+
+| Step | Preferred role | Model |
+|------|----------------|-------|
+| `speckit-constitution` | `project-planner` | Deep reasoning |
+| `speckit-specify`, `speckit-clarify` | `product-manager` | Deep reasoning |
+| `speckit-plan` | `project-planner` | Deep reasoning |
+| `speckit-checklist` | `test-engineer` | Fast coding |
+| `speckit-tasks` | `project-planner` | Fast coding |
+| `speckit-analyze` | `orchestrator` | Deep reasoning |
+| `speckit-implement` | Relevant domain specialist | Fast coding |
+| `speckit-converge` | `test-engineer` | Deep reasoning |
+| Code review | Independent domain specialist | Deep reasoning |
+
+- Use a fresh agent for independent review and verification, with a different model from the author where possible. If delegation is unavailable, say so and distinguish self-checks from independent review. Report only agents actually spawned.
+- Do not pin models by editing the generated `speckit-*` skill or command files. A Spec Kit upgrade can overwrite them.
+- When using AG Kit, follow the existing Spec Kit workflow. Project instructions and the constitution take precedence over conflicting AG Kit guidance.
+- Consult `.agents/ARCHITECTURE.md` to select a specialist such as `mobile-developer`, `backend-specialist` or `frontend-specialist`. Follow its role definition in `.agents/agent/` and load the skills it references from `.agents/skills/` as needed.
+- For complex tasks, follow `.agents/agent/orchestrator.md` and delegate to native subagents when supported. Run independent tasks in parallel when safe.
+- `.agents/` is the single source for AG Kit files. `.claude/skills/` and `.claude/agents/` hold symlinks to it; Codex reads `.agents/` directly. Update with `npx @vudovn/ag-kit update --dry-run`, then `npx @vudovn/ag-kit update`.
 
 ## Commands
 
