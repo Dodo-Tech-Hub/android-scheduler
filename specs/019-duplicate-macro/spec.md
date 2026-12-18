@@ -60,7 +60,7 @@ The row's secondary actions take less room on narrow screens so the macro name s
 
 ### Edge Cases
 
-- **Macro with a load error** (shown as broken, cannot be turned on): Duplicate is not offered for it, so a broken macro is not multiplied.
+- **Macro with a load error** (uses an unknown item type, cannot be turned on): Duplicate is offered. The copy keeps the same items and error, so it also stays off until the unknown items are removed. This lets the user fix a copy and keep the original.
 - **Copy suffix already in the name**: duplicating "Alarm (copy)" gives "Alarm (copy) (copy)"; numbering only checks for an exact name clash.
 - **Saving fails**: no copy appears, the list is unchanged, and the user sees an error message instead of the "Duplicated" snackbar.
 - **Delete from the menu** keeps today's delete behavior (same confirmation or none, as today).
@@ -70,11 +70,11 @@ The row's secondary actions take less room on narrow screens so the macro name s
 
 ### Functional Requirements
 
-- **FR-001**: Each macro row MUST offer a Duplicate action for that macro, except for macros with a load error.
+- **FR-001**: Each macro row MUST offer a Duplicate action for that macro, including macros with a load error.
 - **FR-002**: At window width class Medium or Expanded (600 dp or more), the row MUST show Duplicate and Delete as inline icon buttons. At Compact width (under 600 dp) the row MUST instead show one "More options" button whose menu lists "Duplicate" then "Delete". The decision MUST depend only on the width class, not on measured free space. The enable switch MUST stay inline at every width.
 - **FR-003**: Accessible labels MUST include the macro name: "Duplicate macro <name>", "Delete macro <name>", "More options for macro <name>". Each control MUST keep the existing 48 dp minimum touch target.
 - **FR-004**: Duplicate MUST create and save the copy immediately, without opening the editor.
-- **FR-005**: The copy MUST have a new unique id, the same triggers, actions and constraints with the same settings, and MUST start turned off whatever the original's state.
+- **FR-005**: The copy MUST have a new unique id, the same triggers, actions and constraints with the same settings, and MUST start turned off whatever the original's state. A copy of a macro with a load error keeps that error.
 - **FR-006**: The copy MUST be named "<original name> (copy)". If a macro with that exact name exists, it MUST use "(copy 2)", then "(copy 3)", the lowest free number.
 - **FR-007**: The copy MUST be placed directly below the original in the list, and that order MUST survive an app restart.
 - **FR-008**: Run log entries of the original MUST NOT be copied; the copy's history starts empty.

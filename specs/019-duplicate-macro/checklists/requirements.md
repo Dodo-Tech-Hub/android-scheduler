@@ -33,4 +33,4 @@
 
 - Passed on first validation. The 600 dp window width class and 48 dp touch target are owner-chosen UX constraints, not implementation choices.
 - Owner decisions encoded as requirements: width-class placement (FR-002), immediate copy (FR-004), off by default (FR-005), naming (FR-006), position (FR-007).
-- Edge case decided without the owner: Duplicate is not offered for macros with a load error (FR-001). Revisit in `/speckit-clarify` if unwanted.
+- Edge case confirmed by the owner: Duplicate is offered for macros with a load error; the copy keeps the error and stays off (FR-001, FR-005).
