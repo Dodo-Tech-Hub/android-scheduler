@@ -2,6 +2,8 @@ package io.github.dodotechhub.androidscheduler.engine
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -71,5 +73,39 @@ class StorageTest {
         val reloaded = MacroRepository(MacroStorage(file(), reg)).macros.value
         assertEquals(listOf("a"), reloaded.map { it.id })
         assertTrue(reloaded.single().enabled)
+    }
+
+    @Test fun `copyName picks the lowest free copy number`() {
+        assertEquals("A (copy)", copyName("A", emptySet()))
+        assertEquals("A (copy 2)", copyName("A", setOf("A (copy)")))
+        assertEquals("A (copy 2)", copyName("A", setOf("A (copy)", "A (copy 3)")))
+        assertEquals("Alarm (copy) (copy)", copyName("Alarm (copy)", setOf("Alarm (copy)")))
+    }
+
+    @Test fun `duplicate adds an off copy right after the original and keeps order on reload`() {
+        val repo = MacroRepository(MacroStorage(file(), reg))
+        repo.create(macro("a", true)); repo.create(macro("b"))
+        val copy = repo.duplicate("a")
+        val original = repo.macros.value[0]
+        assertFalse(copy.enabled)
+        assertTrue(original.enabled)
+        assertNotEquals("a", copy.id)
+        assertEquals(listOf("a", copy.id, "b"), repo.macros.value.map { it.id })
+        assertEquals(original.triggers.map { it.typeId }, copy.triggers.map { it.typeId })
+        assertEquals(original.actions.map { it.config }, copy.actions.map { it.config })
+        assertNotSame(original.triggers[0], copy.triggers[0])
+        assertEquals(listOf("a", copy.id, "b"), MacroRepository(MacroStorage(file(), reg)).macros.value.map { it.id })
+        assertEquals("Macro a (copy)", copy.name)
+        assertEquals("Macro a (copy 2)", repo.duplicate("a").name)
+    }
+
+    @Test fun `copy of an unknown-type macro keeps its error and stays off`() {
+        val s = MacroStorage(file(), reg)
+        s.save(listOf(macro("a", true)))
+        file().writeText(file().readText().replace("fake.action", "gone.action"))
+        val repo = MacroRepository(MacroStorage(file(), reg))
+        val copy = repo.duplicate("a")
+        assertFalse(copy.enabled)
+        assertTrue(copy.error!!.contains("gone.action"))
     }
 }
