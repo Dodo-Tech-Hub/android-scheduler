@@ -13,7 +13,7 @@ Rules every screen follows. They come from the `app-ui` spec (`specs/003-ui-guid
 |---|---|---|
 | Light and dark theme | `AppTheme` | Follows the system setting, switches live. The activity handles `uiMode` itself (`configChanges`), so `AppTheme` paints the page background; do not rely on the window background. |
 | Inline choices for short option sets | `ChoiceRow` (one of up to 4), `MultiChoiceRow` (several of up to 7) | All options visible, one tap, no menu. `ChoiceRow` falls back to a radio list when labels are long. Both refuse more options than their limit. |
-| Combo box for long option sets | `ComboBox` | More than 4 options: type to filter, current value stays in the field, free text is never a value. No plain drop-down menus. |
+| Combo box for long option sets | `ComboBox` | More than 4 options: type to filter, current value stays in the field, free text is never a value. No plain drop-down menus for choosing a value. |
 | One screen per parent object | `ObjectScreen` + `Section` | One vertical scroll, labelled sections. No sub-screens or dialogs for settings. Only system pickers (such as the time picker) may open on top. |
 | Category identity | `Category`, `categoryOf(typeId)`, `CategoryIcon` | One icon and one color per category and theme. A new type adds its line to `categoryOf`. The add buttons on the macro screen (`TypePicker`) show the category icon too, in two equal columns; more than 4 types use a combo box instead. |
 | Friendly wording | (writing rule) | See below. |
@@ -29,6 +29,8 @@ Rules every screen follows. They come from the `app-ui` spec (`specs/003-ui-guid
 - Item screens (`ItemScreen`, one trigger, constraint or action) show a check icon at the top right, spoken "Done", through the `actions` slot of `ObjectScreen`. It does what back does: return to the macro screen with the edits kept in the draft. Nothing is stored until the macro's "Save".
 - The Settings tab shows `SettingsScreen` with the bottom bar: Appearance (theme Auto, Light, Dark as a `ChoiceRow`), Macros ("Start after reboot", a whole-row switch), Run log (clear), About (version, licence, Source code and Releases links).
 - A destructive action asks again on the same screen, not in a dialog: the button gives way to a question that states what is lost ("Remove all 35 entries?") and two buttons, the action and "Cancel". When there is nothing to remove, the button is disabled and says so.
+- Macro rows (`MacroRow`) show the switch, Duplicate and Delete. At 600 dp wide and over the two are inline buttons; narrower, they sit in a "More options for macro <name>" menu (`DropdownMenu`). A menu of actions is the one allowed drop-down: it lists actions, not values to choose from.
+- Confirm a list action with a snackbar, not a dialog: pass `ObjectScreen(snackbarHost = { SnackbarHost(state) })` (see "Duplicated <name>" on the Macros tab).
 - No debug or seed controls ship in any build.
 
 ## Adding an editor for a new type

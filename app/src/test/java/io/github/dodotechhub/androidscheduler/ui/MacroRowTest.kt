@@ -15,7 +15,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [28])
+@Config(sdk = [28], qualifiers = "w700dp-h891dp")
 class MacroRowTest {
     @get:Rule val rule = createComposeRule()
     private val cats = listOf(Category.TimeSchedule, Category.Connectivity)
@@ -24,7 +24,7 @@ class MacroRowTest {
         var enabled: Boolean? = null
         var deleted = false
         rule.setContent {
-            AppTheme { MacroRow("Night mode", false, true, cats, { enabled = it }, { deleted = true }, {}) }
+            AppTheme { MacroRow("Night mode", false, true, cats, { enabled = it }, { deleted = true }, {}, {}) }
         }
         rule.onNodeWithText("Night mode").assertIsDisplayed()
         rule.assertClickablesAccessible()
@@ -40,7 +40,7 @@ class MacroRowTest {
     @Test fun `tapping the name opens the macro but the switch does not`() {
         var opened = 0
         var enabled = false
-        rule.setContent { AppTheme { MacroRow("Night mode", false, true, cats, { enabled = it }, {}, { opened++ }) } }
+        rule.setContent { AppTheme { MacroRow("Night mode", false, true, cats, { enabled = it }, {}, { opened++ }, {}) } }
         rule.onNodeWithContentDescription("Turn on macro Night mode").performClick()
         assertEquals(0, opened)
         assertEquals(true, enabled)
@@ -49,7 +49,38 @@ class MacroRowTest {
     }
 
     @Test fun `macro with an error cannot be switched on`() {
-        rule.setContent { AppTheme { MacroRow("Broken", false, false, cats, {}, {}, {}) } }
+        rule.setContent { AppTheme { MacroRow("Broken", false, false, cats, {}, {}, {}, {}) } }
         rule.onNodeWithContentDescription("Turn on macro Broken").assertIsNotEnabled()
+    }
+
+    @Test fun `wide row has a Duplicate button with a 48 dp target`() {
+        var duplicated = false
+        rule.setContent { AppTheme { MacroRow("Night mode", false, true, cats, {}, {}, {}, { duplicated = true }) } }
+        rule.onNodeWithContentDescription("More options for macro Night mode").assertDoesNotExist()
+        val dup = rule.onNodeWithContentDescription("Duplicate macro Night mode")
+        dup.assertTouchTargetAtLeast48dp(rule)
+        dup.performClick()
+        assertTrue(duplicated)
+    }
+
+    @Config(qualifiers = "w411dp-h891dp")
+    @Test fun `compact row swaps the two buttons for a 48 dp More options button`() {
+        rule.setContent { AppTheme { MacroRow("Night mode", false, true, cats, {}, {}, {}, {}) } }
+        rule.onNodeWithContentDescription("Duplicate macro Night mode").assertDoesNotExist()
+        rule.onNodeWithContentDescription("Delete macro Night mode").assertDoesNotExist()
+        rule.onNodeWithContentDescription("More options for macro Night mode").assertTouchTargetAtLeast48dp(rule)
+    }
+
+    @Config(qualifiers = "w411dp-h891dp")
+    @Test fun `compact menu offers Duplicate and Delete`() {
+        var duplicated = false
+        var deleted = false
+        rule.setContent { AppTheme { MacroRow("Night mode", false, true, cats, {}, { deleted = true }, {}, { duplicated = true }) } }
+        rule.onNodeWithContentDescription("More options for macro Night mode").performClick()
+        rule.onNodeWithText("Duplicate").performClick()
+        assertTrue(duplicated)
+        rule.onNodeWithContentDescription("More options for macro Night mode").performClick()
+        rule.onNodeWithText("Delete").performClick()
+        assertTrue(deleted)
     }
 }

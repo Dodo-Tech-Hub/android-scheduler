@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -27,6 +29,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
@@ -56,6 +59,7 @@ import io.github.dodotechhub.androidscheduler.ui.categoryOf
 import androidx.compose.runtime.mutableStateOf
 import io.github.dodotechhub.androidscheduler.ui.SettingsScreen
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     private val editor: EditorViewModel by viewModels()
@@ -115,7 +119,13 @@ private fun MacrosTab(tab: Tab, onTab: (Tab) -> Unit, requester: PermissionReque
     // Read at composition time; refreshes when the activity is recreated or macros change.
     val optimized = !pm.isIgnoringBatteryOptimizations(ctx.packageName)
 
-    ObjectScreen("Macros", bottomBar = { HomeBar(tab, onTab) }, floatingActionButton = { NewMacroButton(onNew) }) {
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+
+    ObjectScreen(
+        "Macros", bottomBar = { HomeBar(tab, onTab) }, floatingActionButton = { NewMacroButton(onNew) },
+        snackbarHost = { SnackbarHost(snackbar) },
+    ) {
         if (optimized && macros.any(Macro::enabled)) item {
             Column {
                 Text("Battery optimization is on; macros may stop in the background.")
@@ -141,6 +151,10 @@ private fun MacrosTab(tab: Tab, onTab: (Tab) -> Unit, requester: PermissionReque
                 },
                 onDelete = { runCatching { app.repo.delete(m.id) } },
                 onOpen = { onOpen(m) },
+                onDuplicate = {
+                    val copy = runCatching { app.repo.duplicate(m.id) }.getOrNull()
+                    scope.launch { snackbar.showSnackbar(if (copy != null) "Duplicated ${m.name}" else "Could not duplicate ${m.name}") }
+                },
             )
             if (alarmsBlocked && m.enabled && m.triggers.any { it is DayTimeTrigger }) Column {
                 Text("Needs \"Alarms & reminders\" access; it will not fire.", color = MaterialTheme.colorScheme.error)

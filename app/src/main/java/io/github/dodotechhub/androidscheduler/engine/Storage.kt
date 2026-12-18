@@ -15,6 +15,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import java.io.File
+import java.util.UUID
 
 const val FORMAT_VERSION = 1
 
@@ -26,6 +27,13 @@ class LoadResult(
     /** True when the file was written by a newer app version; nothing was loaded and saving is refused. */
     val newerVersion: Boolean = false,
 )
+
+/** "<name> (copy)", else the lowest free "<name> (copy N)" with N >= 2. Exact match only. */
+fun copyName(name: String, taken: Set<String>): String {
+    val first = "$name (copy)"
+    if (first !in taken) return first
+    return generateSequence(2) { it + 1 }.map { "$name (copy $it)" }.first { it !in taken }
+}
 
 class MacroStorage(private val file: File, private val registry: TypeRegistry) {
     private val json = Json { prettyPrint = true }
@@ -76,6 +84,11 @@ class MacroStorage(private val file: File, private val registry: TypeRegistry) {
     } catch (e: Exception) {
         false
     }
+
+    /** A copy with fresh item instances (via encode/decode), a new id and name, switched off. */
+    fun copyOf(m: Macro, id: String, name: String): Macro = decode(
+        JsonObject(encode(m) + mapOf("id" to JsonPrimitive(id), "name" to JsonPrimitive(name), "enabled" to JsonPrimitive(false))),
+    )
 
     private fun typed(t: Typed) = buildJsonObject { put("type", t.typeId); put("config", t.config) }
 
@@ -136,6 +149,16 @@ class MacroRepository(private val storage: MacroStorage) {
     }
 
     fun delete(id: String) = synchronized(this) { commit(_macros.value.filterNot { it.id == id }) }
+
+    /** Adds a switched-off copy right after the original and returns it. */
+    fun duplicate(id: String): Macro = synchronized(this) {
+        val list = _macros.value
+        val i = list.indexOfFirst { it.id == id }
+        check(i >= 0) { "No macro '$id'" }
+        val copy = storage.copyOf(list[i], UUID.randomUUID().toString(), copyName(list[i].name, list.map { it.name }.toSet()))
+        commit(list.take(i + 1) + copy + list.drop(i + 1))
+        copy
+    }
 
     fun setEnabled(id: String, enabled: Boolean) = synchronized(this) {
         commit(_macros.value.map { if (it.id == id) it.withEnabled(enabled) else it })

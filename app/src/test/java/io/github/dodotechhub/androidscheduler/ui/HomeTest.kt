@@ -69,7 +69,7 @@ class HomeTest {
 
     private fun LazyListScope.rows(n: Int, onSwitch: () -> Unit) {
         items(n) { i ->
-            MacroRow("Macro $i", false, true, emptyList(), { onSwitch() }, {}, {}, Modifier.testTag("row$i"))
+            MacroRow("Macro $i", false, true, emptyList(), { onSwitch() }, {}, {}, {}, Modifier.testTag("row$i"))
         }
     }
 
