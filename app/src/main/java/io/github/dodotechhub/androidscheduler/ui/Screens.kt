@@ -47,10 +47,12 @@ fun ObjectScreen(
     bottomBar: @Composable () -> Unit = {},
     /** When set, the list gets extra bottom padding so its last row clears the button. */
     floatingActionButton: (@Composable () -> Unit)? = null,
+    snackbarHost: @Composable () -> Unit = {},
     content: LazyListScope.() -> Unit,
 ) {
     Scaffold(
         bottomBar = bottomBar,
+        snackbarHost = snackbarHost,
         floatingActionButton = floatingActionButton ?: {},
         topBar = {
             TopAppBar(
